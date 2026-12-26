@@ -14,8 +14,6 @@
     </a>
   </div>
 
-  <div class="boa-sim-note"><span class="boa-note-mark">i</span> NEXORA is a fictional account simulator. Balances and transactions shown here are simulated.</div>
-
   <section class="boa-section boa-accounts">
     <div class="boa-section-title"><div><span class="boa-eyebrow">YOUR MONEY</span><h2>Accounts</h2></div><a href="{{ url_for('profile') }}">Account details <span>›</span></a></div>
     <div class="boa-account-table">
@@ -27,7 +25,7 @@
         <a class="boa-row-arrow" href="{{ url_for('transfer') }}" aria-label="Open current account">›</a>
       </div>
       <div class="boa-account-row">
-        <div class="boa-account-name"><span class="boa-account-symbol boa-savings-symbol"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3M12 13v4"/></svg></span><span><b>Savings</b><small>{{ savings_summary.goal_count }} active savings goal{% if savings_summary.goal_count != 1 %}s{% endif %}</small></span></div>
+        <div class="boa-account-name"><span class="boa-account-symbol boa-savings-symbol"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3M12 13v4"/></svg></span><span><b>Savings</b><small>Savings account · USD</small></span></div>
         <span class="boa-account-number">Savings balance</span>
         <strong class="boa-account-balance">{{ savings_summary.savings_cents|money }}</strong>
         <a class="boa-row-arrow" href="{{ url_for('features') }}#savings" aria-label="Open savings">›</a>
@@ -85,6 +83,5 @@
       <div class="boa-no-activity"><span class="boa-empty-symbol">↗</span><b>No transactions yet</b><p>Your account activity will appear here after your first transfer.</p></div>
     {% endif %}
   </section>
-  <div class="boa-bottom-note">NEXORA BANK · SIMULATED ACCOUNT ENVIRONMENT · USD</div>
 </div>
 {% endblock %}
