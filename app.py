@@ -3,6 +3,7 @@ import re
 import secrets
 import base64
 import sqlite3
+from io import BytesIO
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -10,6 +11,8 @@ from functools import wraps
 
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATABASE = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "nexora.sqlite3"))
@@ -131,6 +134,49 @@ def init_db():
                 "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
                 ("nexora-admin-demo-balance-2026-12", admin["id"], demo_balance_cents, utc_now()),
             )
+
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS notifications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                title TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL,
+                is_read INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS beneficiaries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                recipient_name TEXT NOT NULL, account_number TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                UNIQUE(user_id, account_number),
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS savings_goals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                goal_name TEXT NOT NULL, target_cents INTEGER NOT NULL,
+                saved_cents INTEGER NOT NULL DEFAULT 0, target_date TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS scheduled_transfers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                account_number TEXT NOT NULL, amount_cents INTEGER NOT NULL,
+                note TEXT, execute_on TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'scheduled',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS account_limits (
+                user_id INTEGER PRIMARY KEY, daily_limit_cents INTEGER NOT NULL DEFAULT 500000,
+                monthly_limit_cents INTEGER NOT NULL DEFAULT 5000000,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS support_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                subject TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+        """)
+        db.execute("INSERT OR IGNORE INTO account_limits(user_id) SELECT id FROM users")
+
 
 
 def utc_now():
@@ -479,17 +525,255 @@ def transfer():
 @app.get("/transactions")
 @login_required
 def transactions():
+    search = request.args.get("q", "").strip()[:80]
+    kind = request.args.get("type", "all")
+    sql = """SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
+             r.full_name AS receiver_name, r.account_number AS receiver_account
+             FROM transactions t LEFT JOIN users s ON s.id=t.sender_id LEFT JOIN users r ON r.id=t.receiver_id
+             WHERE (t.sender_id=? OR t.receiver_id=?)"""
+    params = [g.user["id"],g.user["id"]]
+    if kind == "incoming":
+        sql += " AND t.receiver_id=?"; params.append(g.user["id"])
+    elif kind == "outgoing":
+        sql += " AND t.sender_id=?"; params.append(g.user["id"])
+    if search:
+        sql += " AND (t.description LIKE ? OR t.reference LIKE ? OR s.full_name LIKE ? OR r.full_name LIKE ?)"
+        term = "%" + search + "%"
+        params.extend([term,term,term,term])
+    sql += " ORDER BY t.id DESC LIMIT 200"
     with db_session() as db:
-        rows = db.execute("""
-            SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
-                   r.full_name AS receiver_name, r.account_number AS receiver_account
-            FROM transactions t
-            LEFT JOIN users s ON s.id = t.sender_id
-            LEFT JOIN users r ON r.id = t.receiver_id
-            WHERE t.sender_id = ? OR t.receiver_id = ?
-            ORDER BY t.id DESC LIMIT 100
-        """, (g.user["id"], g.user["id"])).fetchall()
-    return render_template("transactions.html", transactions=rows)
+        rows = db.execute(sql, params).fetchall()
+    return render_template("transactions.html", transactions=rows, search=search, kind=kind)
+
+
+
+def add_notice(db, user_id, title, body):
+    db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
+               (user_id, title, body, utc_now()))
+
+
+def process_due_schedules(user_id):
+    today = date.today().isoformat()
+    with db_session() as db:
+        due = db.execute("SELECT * FROM scheduled_transfers WHERE user_id=? AND status='scheduled' AND execute_on<=? ORDER BY id",
+                         (user_id, today)).fetchall()
+        for item in due:
+            sender = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+            recipient = db.execute("SELECT * FROM users WHERE account_number=?", (item["account_number"],)).fetchone()
+            if recipient and sender and sender["balance_cents"] >= item["amount_cents"] and recipient["id"] != user_id:
+                db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (item["amount_cents"], user_id))
+                db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (item["amount_cents"], recipient["id"]))
+                ref = "NX" + secrets.token_hex(7).upper()
+                db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,?,?,?,?,?)",
+                           (user_id, recipient["id"], item["amount_cents"], ref, item["note"] or "Scheduled transfer", utc_now()))
+                status = "completed"
+                add_notice(db, user_id, "Scheduled transfer completed", f"{money(item['amount_cents'])} was sent to {recipient['full_name']}.")
+            else:
+                status = "failed"
+                add_notice(db, user_id, "Scheduled transfer not completed", "A scheduled transfer could not be processed. Check the recipient and available balance.")
+            db.execute("UPDATE scheduled_transfers SET status=? WHERE id=?", (status, item["id"]))
+
+
+@app.route("/features", methods=["GET", "POST"])
+@login_required
+def features():
+    process_due_schedules(g.user["id"])
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        uid = g.user["id"]
+        if action in ("add_funds", "withdraw", "bill_pay"):
+            amount = parse_amount(request.form.get("amount", ""))
+            if amount is None:
+                flash("Enter a valid amount up to $1,000,000.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    user = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    if action == "add_funds":
+                        db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (amount, uid))
+                        ref = "NX" + secrets.token_hex(7).upper()
+                        db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(NULL,?,?,?,?,?)",
+                                   (uid, amount, ref, "Simulated funds added", utc_now()))
+                        add_notice(db, uid, "Funds added", f"{money(amount)} was added to your simulated account balance.")
+                        flash(f"{money(amount)} added to your account.", "success")
+                    elif action == "withdraw":
+                        if user["balance_cents"] < amount:
+                            flash("Insufficient available balance. No withdrawal was made.", "error")
+                            db.rollback()
+                            return redirect(url_for("features"))
+                        db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (amount, uid))
+                        ref = "NX" + secrets.token_hex(7).upper()
+                        db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,NULL,?,?,?,?)",
+                                   (uid, amount, ref, "Simulated cash withdrawal", utc_now()))
+                        add_notice(db, uid, "Withdrawal recorded", f"{money(amount)} was deducted from your simulated balance.")
+                        flash(f"Withdrawal of {money(amount)} recorded.", "success")
+                    else:
+                        biller = request.form.get("biller", "").strip()[:60]
+                        if not biller:
+                            flash("Choose a bill category.", "error")
+                            db.rollback()
+                            return redirect(url_for("features"))
+                        if user["balance_cents"] < amount:
+                            flash("Insufficient available balance. No bill payment was made.", "error")
+                            db.rollback()
+                            return redirect(url_for("features"))
+                        db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (amount, uid))
+                        ref = "NX" + secrets.token_hex(7).upper()
+                        db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,NULL,?,?,?,?)",
+                                   (uid, amount, ref, "Simulated bill: " + biller, utc_now()))
+                        add_notice(db, uid, "Bill payment recorded", f"{biller} payment of {money(amount)} was recorded.")
+                        flash(f"{biller} payment of {money(amount)} completed.", "success")
+        elif action == "goal":
+            name = request.form.get("goal_name", "").strip()[:60]
+            target = parse_amount(request.form.get("target_amount", ""))
+            target_date = request.form.get("target_date", "").strip()
+            if not name or target is None:
+                flash("Enter a goal name and valid target amount.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("INSERT INTO savings_goals(user_id,goal_name,target_cents,target_date,created_at) VALUES(?,?,?,?,?)",
+                               (uid, name, target, target_date or None, utc_now()))
+                    add_notice(db, uid, "Savings goal created", f"Your goal '{name}' is ready to track.")
+                flash("Savings goal created.", "success")
+        elif action == "delete_goal":
+            with db_session() as db:
+                db.execute("DELETE FROM savings_goals WHERE id=? AND user_id=?", (request.form.get("goal_id"), uid))
+            flash("Savings goal removed.", "success")
+        elif action == "beneficiary":
+            name = request.form.get("recipient_name", "").strip()[:80]
+            account = request.form.get("account_number", "").strip()
+            with db_session() as db:
+                recipient = db.execute("SELECT id FROM users WHERE account_number=?", (account,)).fetchone()
+                if not name or not recipient or recipient["id"] == uid:
+                    flash("Enter a valid name and another NEXORA account number.", "error")
+                else:
+                    try:
+                        db.execute("INSERT INTO beneficiaries(user_id,recipient_name,account_number,created_at) VALUES(?,?,?,?)",
+                                   (uid, name, account, utc_now()))
+                        flash("Beneficiary saved.", "success")
+                    except sqlite3.IntegrityError:
+                        flash("That beneficiary is already saved.", "error")
+        elif action == "delete_beneficiary":
+            with db_session() as db:
+                db.execute("DELETE FROM beneficiaries WHERE id=? AND user_id=?", (request.form.get("beneficiary_id"), uid))
+            flash("Beneficiary removed.", "success")
+        elif action == "schedule":
+            account = request.form.get("account_number", "").strip()
+            amount = parse_amount(request.form.get("amount", ""))
+            execute_on = request.form.get("execute_on", "").strip()
+            note = request.form.get("note", "").strip()[:100]
+            try:
+                run_date = date.fromisoformat(execute_on)
+                valid_date = run_date > date.today()
+            except ValueError:
+                valid_date = False
+            with db_session() as db:
+                recipient = db.execute("SELECT id FROM users WHERE account_number=?", (account,)).fetchone()
+                if not re.fullmatch(r"\d{10}", account) or not recipient or recipient["id"] == uid or amount is None or not valid_date:
+                    flash("Enter a valid recipient, amount and future date.", "error")
+                else:
+                    db.execute("INSERT INTO scheduled_transfers(user_id,account_number,amount_cents,note,execute_on,created_at) VALUES(?,?,?,?,?,?)",
+                               (uid, account, amount, note, execute_on, utc_now()))
+                    add_notice(db, uid, "Transfer scheduled", f"A transfer of {money(amount)} is scheduled for {execute_on}.")
+                    flash("Transfer scheduled. It will be processed when you next access NEXORA on or after the selected date.", "success")
+        elif action == "limits":
+            daily = parse_amount(request.form.get("daily_limit", ""))
+            monthly = parse_amount(request.form.get("monthly_limit", ""))
+            if daily is None or monthly is None or daily > monthly:
+                flash("Enter valid limits. The monthly limit must be at least the daily limit.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("UPDATE account_limits SET daily_limit_cents=?,monthly_limit_cents=? WHERE user_id=?",
+                               (daily, monthly, uid))
+                flash("Account limits updated.", "success")
+        elif action == "support":
+            subject = request.form.get("subject", "").strip()[:100]
+            message = request.form.get("message", "").strip()[:2000]
+            if not subject or len(message) < 10:
+                flash("Enter a subject and a message of at least 10 characters.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("INSERT INTO support_requests(user_id,subject,message,created_at) VALUES(?,?,?,?)",
+                               (uid, subject, message, utc_now()))
+                    add_notice(db, uid, "Support request received", "Your message has been saved in your support centre.")
+                flash("Your support request has been submitted.", "success")
+        return redirect(url_for("features"))
+    with db_session() as db:
+        goals = db.execute("SELECT * FROM savings_goals WHERE user_id=? ORDER BY id DESC", (uid,)).fetchall()
+        beneficiaries = db.execute("SELECT * FROM beneficiaries WHERE user_id=? ORDER BY id DESC", (uid,)).fetchall()
+        schedules = db.execute("SELECT * FROM scheduled_transfers WHERE user_id=? ORDER BY id DESC LIMIT 10", (uid,)).fetchall()
+        limits = db.execute("SELECT * FROM account_limits WHERE user_id=?", (uid,)).fetchone()
+        tickets = db.execute("SELECT * FROM support_requests WHERE user_id=? ORDER BY id DESC LIMIT 5", (uid,)).fetchall()
+        month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
+        spend = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
+        received = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE receiver_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
+    return render_template("features.html", goals=goals, beneficiaries=beneficiaries, schedules=schedules,
+                           limits=limits, tickets=tickets, spend=spend, received=received, today=date.today().isoformat())
+
+
+@app.get("/notifications")
+@login_required
+def notifications():
+    with db_session() as db:
+        rows = db.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100", (g.user["id"],)).fetchall()
+        db.execute("UPDATE notifications SET is_read=1 WHERE user_id=?", (g.user["id"],))
+    return render_template("notifications.html", notifications=rows)
+
+
+@app.route("/security", methods=["GET", "POST"])
+@login_required
+def security():
+    if request.method == "POST":
+        current = request.form.get("current_password", "")
+        new = request.form.get("new_password", "")
+        confirm = request.form.get("confirm_password", "")
+        if not check_password_hash(g.user["password_hash"], current):
+            flash("Your current password is incorrect.", "error")
+        elif len(new) < 10 or new != confirm:
+            flash("Use at least 10 characters and make sure both new passwords match.", "error")
+        else:
+            with db_session() as db:
+                db.execute("UPDATE users SET password_hash=? WHERE id=?", (generate_password_hash(new), g.user["id"]))
+                add_notice(db, g.user["id"], "Password updated", "Your account password was changed.")
+            flash("Password updated successfully.", "success")
+            return redirect(url_for("security"))
+    fields = ["full_name", "email", "phone_number", "country", "date_of_birth", "address_line", "city", "state_region", "postal_code"]
+    completed = sum(1 for field in fields if g.user[field])
+    return render_template("security.html", completed=completed, total=len(fields))
+
+
+@app.get("/statements")
+@login_required
+def statements():
+    with db_session() as db:
+        rows = db.execute("""SELECT t.*,s.full_name AS sender_name,r.full_name AS receiver_name
+          FROM transactions t LEFT JOIN users s ON s.id=t.sender_id LEFT JOIN users r ON r.id=t.receiver_id
+          WHERE t.sender_id=? OR t.receiver_id=? ORDER BY t.id DESC LIMIT 500""",
+          (g.user["id"],g.user["id"])).fetchall()
+    output = BytesIO()
+    pdf = canvas.Canvas(output, pagesize=letter)
+    width, height = letter
+    y = height - 55
+    pdf.setFont("Helvetica-Bold", 18); pdf.drawString(48, y, "NEXORA BANK")
+    y -= 22; pdf.setFont("Helvetica", 10); pdf.drawString(48, y, "Account activity statement · USD")
+    y -= 18; pdf.drawString(48, y, "Account holder: " + g.user["full_name"][:70])
+    y -= 14; pdf.drawString(48, y, "Account number: " + g.user["account_number"])
+    y -= 24; pdf.setFont("Helvetica-Bold", 9); pdf.drawString(48, y, "DATE / DESCRIPTION"); pdf.drawRightString(width-48, y, "AMOUNT")
+    pdf.setFont("Helvetica", 8); y -= 15
+    for tx in rows:
+        if y < 55:
+            pdf.showPage(); y = height - 55; pdf.setFont("Helvetica", 8)
+        incoming = tx["receiver_id"] == g.user["id"]
+        label = ("Credit · " + (tx["sender_name"] or tx["description"])) if incoming else ("Debit · " + (tx["receiver_name"] or tx["description"]))
+        pdf.drawString(48, y, (tx["created_at"][:10] + " · " + label)[:90])
+        pdf.drawRightString(width-48, y, ("+" if incoming else "-") + money(tx["amount_cents"]))
+        y -= 13
+    y -= 10; pdf.setFont("Helvetica-Oblique", 8)
+    pdf.drawString(48, max(y, 35), "Illustrative account simulator statement. Not a bank-issued financial statement.")
+    pdf.save(); output.seek(0)
+    from flask import send_file
+    return send_file(output, mimetype="application/pdf", as_attachment=True,
+                     download_name="nexora-account-statement.pdf")
 
 
 @app.get("/health")
