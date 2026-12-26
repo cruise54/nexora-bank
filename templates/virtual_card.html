@@ -10,13 +10,13 @@
   {% if card %}
     <div class="sim-card">
       <div class="sim-card-top"><span class="sim-card-brand">NEXORA</span><span class="sim-card-chip"></span></div>
-      <div class="sim-card-label">VIRTUAL DEBIT · USD</div>
+      <div class="sim-card-label">VIRTUAL DEBIT · USD · SIMULATED</div>
       <div class="sim-card-number" id="card-number" data-full="{{ card.card_number }}">•••• •••• •••• {{ card.card_number[-4:] }}</div>
       <div class="sim-card-bottom">
         <div><small>CARDHOLDER</small><strong>{{ g.user.full_name|upper }}</strong></div>
         <div><small>EXPIRES</small><strong>{{ card.expiry_month }}/{{ card.expiry_year }}</strong></div>
         <div><small>SECURITY CODE</small><strong id="card-cvv" data-full="{{ card.cvv }}">•••</strong></div>
-        <span class="sim-card-network">NX</span>
+        <span class="sim-card-network">VISA</span>
       </div>
     </div>
     <div class="card-status-line"><i class="card-status-dot {{ 'frozen' if card.status == 'frozen' else '' }}"></i> Card {{ card.status|title }}</div>
@@ -36,6 +36,6 @@
     </div>
   {% endif %}
   </div>
-  <p class="simulator-note">Simulation only. This is not a real payment card and cannot be used for purchases, cash withdrawals or external payment networks. Card details are illustrative account data only.</p>
+  <p class="simulator-note">Visa-inspired visual design for demonstration only. NEXORA has not issued a Visa card. This simulated card cannot be used for purchases, cash withdrawals or external payment networks.</p>
 </section>
 {% endblock %}
