@@ -517,6 +517,8 @@ def transfer():
                             "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,?,?,?,?,?)",
                             (sender["id"], recipient["id"], amount_cents, reference, description, utc_now()),
                         )
+                        add_notice(db, sender["id"], "Transfer sent", f"{money(amount_cents)} sent to {recipient['full_name']}.")
+                        add_notice(db, recipient["id"], "Money received", f"You received {money(amount_cents)} from {sender['full_name']}.")
                         db.commit()
                         flash(f"Transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
                         return redirect(url_for("dashboard"))
@@ -659,6 +661,33 @@ def features():
                                (uid, name, target, target_date or None, utc_now()))
                     add_notice(db, uid, "Savings goal created", f"Your goal '{name}' is ready to track.")
                 flash("Savings goal created.", "success")
+        elif action == "goal_contribute":
+            amount = parse_amount(request.form.get("amount", ""))
+            goal_id = request.form.get("goal_id", "")
+            if amount is None:
+                flash("Enter a valid contribution amount.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    goal = db.execute("SELECT * FROM savings_goals WHERE id=? AND user_id=?", (goal_id, uid)).fetchone()
+                    user = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    if not goal or goal["saved_cents"] + amount > goal["target_cents"]:
+                        db.rollback()
+                        flash("That contribution would exceed the goal target.", "error")
+                    elif not within_account_limits(db, uid, amount):
+                        db.rollback()
+                        flash("Your daily or monthly outgoing limit would be exceeded.", "error")
+                    elif user["balance_cents"] < amount:
+                        db.rollback()
+                        flash("Insufficient available balance for this contribution.", "error")
+                    else:
+                        db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (amount, uid))
+                        db.execute("UPDATE savings_goals SET saved_cents=saved_cents+? WHERE id=?", (amount, goal_id))
+                        ref = "NX" + secrets.token_hex(7).upper()
+                        db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,NULL,?,?,?,?)",
+                                   (uid, amount, ref, "Savings goal contribution: " + goal["goal_name"], utc_now()))
+                        add_notice(db, uid, "Savings contribution added", f"{money(amount)} added to {goal['goal_name']}.")
+                        flash("Savings goal contribution added.", "success")
         elif action == "delete_goal":
             with db_session() as db:
                 db.execute("DELETE FROM savings_goals WHERE id=? AND user_id=?", (request.form.get("goal_id"), uid))
