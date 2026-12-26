@@ -2,6 +2,7 @@ import os
 import re
 import secrets
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
@@ -30,9 +31,19 @@ def connect_db():
     return db
 
 
+@contextmanager
+def db_session():
+    db = connect_db()
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
+
+
 def init_db():
     os.makedirs(os.path.dirname(DATABASE) or ".", exist_ok=True)
-    with connect_db() as db:
+    with db_session() as db:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,7 +105,7 @@ def load_user():
     g.user = None
     user_id = session.get("user_id")
     if user_id:
-        with connect_db() as db:
+        with db_session() as db:
             g.user = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         if g.user is None:
             session.clear()
@@ -155,7 +166,7 @@ def register():
             flash("Your password must be at least 8 characters.", "error")
         else:
             try:
-                with connect_db() as db:
+                with db_session() as db:
                     account = make_account_number(db)
                     cur = db.execute(
                         "INSERT INTO users(full_name,email,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?)",
@@ -182,7 +193,7 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        with connect_db() as db:
+        with db_session() as db:
             user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if user and check_password_hash(user["password_hash"], password):
             session.clear()
@@ -204,7 +215,7 @@ def logout():
 @app.get("/dashboard")
 @login_required
 def dashboard():
-    with connect_db() as db:
+    with db_session() as db:
         rows = db.execute("""
             SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
                    r.full_name AS receiver_name, r.account_number AS receiver_account
@@ -232,7 +243,7 @@ def transfer():
             flash("You cannot transfer to your own account.", "error")
         else:
             try:
-                with connect_db() as db:
+                with db_session() as db:
                     db.execute("BEGIN IMMEDIATE")
                     recipient = db.execute("SELECT * FROM users WHERE account_number = ?", (recipient_account,)).fetchone()
                     sender = db.execute("SELECT * FROM users WHERE id = ?", (g.user["id"],)).fetchone()
@@ -262,7 +273,7 @@ def transfer():
 @app.get("/transactions")
 @login_required
 def transactions():
-    with connect_db() as db:
+    with db_session() as db:
         rows = db.execute("""
             SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
                    r.full_name AS receiver_name, r.account_number AS receiver_account
