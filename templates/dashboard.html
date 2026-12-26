@@ -7,10 +7,16 @@
     <h1>Good day, <span>{{ g.user.full_name.split(' ')[0] }}</span><span class="welcome-period">.</span></h1>
     <p class="muted">Your money overview, account details and latest activity — all in one place.</p>
   </div>
-  <div class="dashboard-date">
-    <span class="welcome-status-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
-    <span><b>Account active</b><small>You're all set</small></span>
-    <i class="welcome-live-dot"></i>
+  <div class="welcome-tools">
+    <a class="dashboard-notification-button" href="{{ url_for('notifications') }}" aria-label="Open notifications">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+      <span>Notifications</span>
+    </a>
+    <div class="dashboard-date">
+      <span class="welcome-status-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+      <span><b>Account active</b><small>You're all set</small></span>
+      <i class="welcome-live-dot"></i>
+    </div>
   </div>
   <span class="welcome-decoration welcome-decoration-one"></span>
   <span class="welcome-decoration welcome-decoration-two"></span>
@@ -30,8 +36,23 @@
       <a class="dashboard-action" href="{{ url_for('profile') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M18.2 5.2a3.2 3.2 0 0 1 0 5.6"/></svg></span><span><b>My profile</b><small>Personal details</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
     </div>
   </aside>
-  <div class="dashboard-service-link"><a class="detail-card-link" href="{{ url_for('features') }}">Explore all account services, savings goals and support →</a> <a class="detail-card-link" href="{{ url_for('notifications') }}">View notifications →</a> <a class="detail-card-link" href="{{ url_for('statements') }}">Download statement →</a></div>
-  <div class="dashboard-service-link dashboard-service-shortcuts"><a href="{{ url_for('features') }}#add-funds">＋ Add funds</a><a href="{{ url_for('features') }}#withdraw">↗ Withdraw</a><a href="{{ url_for('features') }}#bill-pay">Pay a bill</a><a href="{{ url_for('features') }}#savings">Savings goals</a></div>
+</section>
+<section class="dashboard-service-panel">
+  <div class="dashboard-service-heading"><div><div class="form-kicker">MORE ACCOUNT TOOLS</div><h2>Banking services</h2></div><a href="{{ url_for('features') }}">All services <span>→</span></a></div>
+  <div class="dashboard-service-grid">
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#add-funds"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Add funds</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#withdraw"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span><b>Withdraw</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#bill-pay"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span><b>Pay a bill</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#savings"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3M12 13v4"/></svg></span><b>Savings goals</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#beneficiaries"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6m-3-3h6"/></svg></span><b>Beneficiaries</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#scheduled"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Scheduled transfer</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('statements') }}"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg></span><b>Statements</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#insights"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-7"/></svg></span><b>Spending insights</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('security') }}"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Security centre</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#limits"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7"/></svg></span><b>Account limits</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('features') }}#support"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1zM17 19c-1 2-3 2-5 2"/></svg></span><b>Support centre</b></a>
+    <a class="dashboard-service-action" href="{{ url_for('virtual_card') }}"><span class="dashboard-service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><b>Card controls</b></a>
+  </div>
 </section>
 <section class="dashboard-account-strip"><div><span>ACCOUNT HOLDER</span><strong>{{ g.user.full_name }}</strong></div><div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div></section>
 <section class="dashboard-insights">
