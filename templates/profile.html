@@ -2,25 +2,47 @@
 {% block title %}My profile · NEXORA BANK{% endblock %}
 {% block content %}
 <section class="dashboard-welcome">
-  <div><div class="eyebrow">CUSTOMER PROFILE</div><h1>My profile</h1><p class="muted">Review the personal details linked to your NEXORA account.</p></div>
+  <div><div class="eyebrow">CUSTOMER PROFILE</div><h1>My profile</h1><p class="muted">Manage your personal information and how your account appears.</p></div>
   <a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a>
 </section>
-<section class="profile-layout">
-  <div class="profile-card">
-    <div class="profile-avatar">{{ g.user.full_name[:1]|upper }}</div>
-    <h2>{{ g.user.full_name }}</h2>
-    <p>{{ g.user.email }}</p>
-    <span class="profile-status"><i></i> Account active</span>
+<section class="profile-layout profile-layout-wide">
+  <div class="profile-card profile-card-edit">
+    <div class="profile-identity">
+      {% if g.user.profile_image %}<img class="profile-avatar profile-avatar-photo" src="{{ g.user.profile_image }}" alt="Profile picture">
+      {% else %}<div class="profile-avatar">{{ g.user.full_name[:1]|upper }}</div>{% endif %}
+      <div><h2>{{ g.user.full_name }}</h2><p>{{ g.user.email }}</p><span class="profile-status"><i></i> Account active</span></div>
+    </div>
+    <div class="profile-divider"></div>
+    <form method="post" action="{{ url_for('profile') }}" enctype="multipart/form-data" class="form-stack profile-edit-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="profile-form-section"><div class="form-kicker">PROFILE PHOTO</div>
+        <label for="profile_picture">Upload a picture</label><input id="profile_picture" name="profile_picture" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+        <small class="field-help">JPG, PNG, GIF or WEBP · maximum 1 MB. Leave empty to keep your current picture.</small>
+      </div>
+      <div class="profile-form-section"><div class="form-kicker">PERSONAL INFORMATION</div>
+        <div class="form-grid">
+          <label>Full legal name<input name="full_name" maxlength="80" required value="{{ g.user.full_name }}"></label>
+          <label>Email address<input value="{{ g.user.email }}" disabled><small class="field-help">Email address cannot be changed here.</small></label>
+          <label>Mobile number<input name="phone_number" type="tel" value="{{ g.user.phone_number or '' }}"></label>
+          <label>Date of birth<input value="{{ g.user.date_of_birth or 'Not provided' }}" disabled></label>
+          <label>Occupation<input name="occupation" maxlength="80" value="{{ g.user.occupation or '' }}" placeholder="e.g. Designer"></label>
+          <label>Company / organisation<input name="company" maxlength="100" value="{{ g.user.company or '' }}" placeholder="Optional"></label>
+          <label>Website<input name="website" type="url" maxlength="200" value="{{ g.user.website or '' }}" placeholder="https://example.com"></label>
+          <label>Country<input name="country" maxlength="80" value="{{ g.user.country or '' }}"></label>
+          <label>Address<input name="address_line" maxlength="150" value="{{ g.user.address_line or '' }}"></label>
+          <label>City<input name="city" maxlength="80" value="{{ g.user.city or '' }}"></label>
+          <label>State / region<input name="state_region" maxlength="80" value="{{ g.user.state_region or '' }}"></label>
+          <label>Postal / ZIP code<input name="postal_code" maxlength="20" value="{{ g.user.postal_code or '' }}"></label>
+        </div>
+        <label class="profile-bio-label">About me<textarea name="bio" rows="4" maxlength="300" placeholder="A short introduction (up to 300 characters)">{{ g.user.bio or '' }}</textarea></label>
+      </div>
+      <button class="button primary" type="submit">Save profile changes</button>
+    </form>
     <div class="profile-divider"></div>
     <div class="profile-details">
       <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
       <div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div>
-      <div><span>MOBILE NUMBER</span><strong>{{ g.user.phone_number or "Not provided" }}</strong></div>
-      <div><span>DATE OF BIRTH</span><strong>{{ g.user.date_of_birth or "Not provided" }}</strong></div>
-      <div><span>RESIDENTIAL ADDRESS</span><strong>{{ g.user.address_line or "Not provided" }}</strong></div>
-      <div><span>CITY / REGION</span><strong>{{ [g.user.city, g.user.state_region]|select|join(", ") or "Not provided" }}</strong></div>
-      <div><span>POSTAL CODE</span><strong>{{ g.user.postal_code or "Not provided" }}</strong></div>
-      <div><span>COUNTRY</span><strong>{{ g.user.country or "Not provided" }}</strong></div>
+      <div><span>ACCOUNT OPENED</span><strong>{{ g.user.created_at[:10] }}</strong></div>
     </div>
     <form method="post" action="{{ url_for('logout') }}" class="profile-logout"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button logout-button" type="submit">Log out of NEXORA</button></form>
   </div>
