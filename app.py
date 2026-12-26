@@ -380,7 +380,7 @@ def virtual_card():
         with db_session() as db:
             card = db.execute("SELECT * FROM virtual_cards WHERE user_id=?", (g.user["id"],)).fetchone()
             if action == "create" and card is None:
-                number = "8" + "".join(secrets.choice("0123456789") for _ in range(15))
+                number = "4" + "".join(secrets.choice("0123456789") for _ in range(15))
                 expiry = date.today().replace(day=1)
                 expiry_year = expiry.year + 3
                 expiry_month = f"{expiry.month:02d}"
