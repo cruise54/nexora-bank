@@ -1,11 +1,76 @@
 {% extends "base.html" %}
 {% block title %}Overview · NEXORA BANK{% endblock %}
 {% block content %}
-<section class="page-heading"><div><div class="eyebrow">ACCOUNT OVERVIEW</div><h1>Hello, {{ g.user.full_name.split(' ')[0] }}.</h1><p class="muted">Here’s what’s happening with your NEXORA demo account.</p></div><span class="account-status"><i></i> Demo account active</span></section>
-<section class="dashboard-grid"><div class="balance-card"><div class="balance-top"><span>AVAILABLE DEMO BALANCE</span><span class="currency-pill">USD · $</span></div><div class="balance-amount">{{ g.user.balance_cents|money }}</div><div class="balance-bottom"><span>Account number<br><b>{{ g.user.account_number }}</b></span><button class="copy-button" type="button" onclick="navigator.clipboard.writeText('{{ g.user.account_number }}').then(()=>this.textContent='Copied')">Copy number</button></div><div class="balance-watermark">N</div></div>
-<div class="quick-card"><div class="form-kicker">QUICK ACTIONS</div><h3>What would you like to do?</h3><a class="quick-link" href="{{ url_for('transfer') }}"><span class="quick-icon">↗</span><span><b>Make a transfer</b><small>Send demo USD to a NEXORA account</small></span><span class="chevron">›</span></a><a class="quick-link" href="{{ url_for('transactions') }}"><span class="quick-icon">◷</span><span><b>View activity</b><small>See your recent transactions</small></span><span class="chevron">›</span></a></div></section>
-<section class="activity-section"><div class="section-heading"><div><div class="form-kicker">YOUR ACCOUNT</div><h2>Recent activity</h2></div><a href="{{ url_for('transactions') }}" class="text-link">View all ↗</a></div>
-{% if transactions %}<div class="activity-list">{% for tx in transactions %}{% set incoming = tx.receiver_id == g.user.id %}<div class="activity-row"><div class="activity-icon {{ 'incoming' if incoming else 'outgoing' }}">{{ '↓' if incoming else '↑' }}</div><div class="activity-main"><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Welcome demo credit' if incoming else 'Sent to ' ~ tx.receiver_name) }}</b><small>{{ tx.description }} · {{ tx.created_at[:16].replace('T',' ') }} UTC</small></div><div class="activity-amount {{ 'positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</div></div>{% endfor %}</div>{% else %}<div class="empty-state">Your activity will appear here when you make a transfer.</div>{% endif %}
+<section class="dashboard-welcome">
+  <div>
+    <div class="eyebrow">ACCOUNT OVERVIEW</div>
+    <h1>Good day, {{ g.user.full_name.split(' ')[0] }}.</h1>
+    <p class="muted">Here’s your account summary and recent activity.</p>
+  </div>
+  <div class="dashboard-date"><span class="status-dot"></span> Account active</div>
 </section>
-<div class="disclaimer"><b>Demo balance only.</b> This is fictional money for testing the simulator. It cannot be deposited, withdrawn, redeemed, or used to purchase anything.</div>
+
+<section class="dashboard-main-grid">
+  <div class="account-balance-panel">
+    <div class="balance-panel-top">
+      <span>AVAILABLE BALANCE</span>
+      <span class="currency-pill">USD · $</span>
+    </div>
+    <div class="balance-amount">{{ g.user.balance_cents|money }}</div>
+    <div class="balance-panel-bottom">
+      <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
+      <button class="copy-button" type="button" onclick="navigator.clipboard.writeText('{{ g.user.account_number }}').then(()=>this.textContent='Copied')">Copy number</button>
+    </div>
+    <div class="balance-watermark">N</div>
+  </div>
+
+  <aside class="dashboard-actions-panel">
+    <div class="form-kicker">YOUR ACCOUNT</div>
+    <h2>Quick actions</h2>
+    <a class="dashboard-action" href="{{ url_for('transfer') }}">
+      <span class="dashboard-action-icon">↗</span>
+      <span><b>Make a transfer</b><small>Send funds to another NEXORA account</small></span>
+      <span class="dashboard-chevron">›</span>
+    </a>
+    <a class="dashboard-action" href="{{ url_for('transactions') }}">
+      <span class="dashboard-action-icon">◷</span>
+      <span><b>Transaction history</b><small>Review your account activity</small></span>
+      <span class="dashboard-chevron">›</span>
+    </a>
+  </aside>
+</section>
+
+<section class="dashboard-account-strip">
+  <div><span>ACCOUNT HOLDER</span><strong>{{ g.user.full_name }}</strong></div>
+  <div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div>
+  <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
+</section>
+
+<section class="activity-section dashboard-recent">
+  <div class="section-heading">
+    <div><div class="form-kicker">ACCOUNT ACTIVITY</div><h2>Recent transactions</h2></div>
+    <a href="{{ url_for('transactions') }}" class="text-link">View all ↗</a>
+  </div>
+  {% if transactions %}
+    <div class="activity-list">
+      {% for tx in transactions %}
+        {% set incoming = tx.receiver_id == g.user.id %}
+        <div class="activity-row">
+          <div class="activity-icon {{ 'incoming' if incoming else 'outgoing' }}">{{ '↓' if incoming else '↑' }}</div>
+          <div class="activity-main">
+            <b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Account credit' if incoming else 'Sent to ' ~ tx.receiver_name) }}</b>
+            <small>{{ tx.description }} · {{ tx.created_at[:16].replace('T',' ') }} UTC</small>
+          </div>
+          <div class="activity-amount {{ 'positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="dashboard-empty">
+      <span class="empty-icon">↗</span>
+      <b>No transactions yet</b>
+      <p>Your account activity will appear here after your first transfer.</p>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}
