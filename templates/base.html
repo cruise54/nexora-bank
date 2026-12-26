@@ -15,10 +15,11 @@
     <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span><span>NEXORA <small>BANK</small></span></a>
     <nav>
       {% if g.user %}
-        <a href="{{ url_for('dashboard') }}">Overview</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
         <a href="{{ url_for('transfer') }}">Transfer</a>
         <a href="{{ url_for('transactions') }}">Activity</a>
-        <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit">Sign out</button></form>
+        <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit">Log out</button></form>
       {% else %}
         <a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Open an account</a>
       {% endif %}
