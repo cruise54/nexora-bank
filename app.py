@@ -502,6 +502,9 @@ def transfer():
                     if recipient is None:
                         db.rollback()
                         flash("That NEXORA account number was not found.", "error")
+                    elif not within_account_limits(db, sender["id"], amount_cents):
+                        db.rollback()
+                        flash("Your daily or monthly outgoing limit would be exceeded. No transfer was made.", "error")
                     elif sender["balance_cents"] < amount_cents:
                         db.rollback()
                         flash("Insufficient available balance. No transfer was made.", "error")
@@ -552,6 +555,19 @@ def add_notice(db, user_id, title, body):
                (user_id, title, body, utc_now()))
 
 
+def within_account_limits(db, user_id, amount_cents):
+    limits = db.execute("SELECT * FROM account_limits WHERE user_id=?", (user_id,)).fetchone()
+    if not limits:
+        return True
+    today_start = date.today().isoformat() + "T00:00:00"
+    month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
+    daily = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?",
+                       (user_id, today_start)).fetchone()["total"]
+    monthly = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?",
+                         (user_id, month_start)).fetchone()["total"]
+    return daily + amount_cents <= limits["daily_limit_cents"] and monthly + amount_cents <= limits["monthly_limit_cents"]
+
+
 def process_due_schedules(user_id):
     today = date.today().isoformat()
     with db_session() as db:
@@ -560,7 +576,7 @@ def process_due_schedules(user_id):
         for item in due:
             sender = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
             recipient = db.execute("SELECT * FROM users WHERE account_number=?", (item["account_number"],)).fetchone()
-            if recipient and sender and sender["balance_cents"] >= item["amount_cents"] and recipient["id"] != user_id:
+            if recipient and sender and sender["balance_cents"] >= item["amount_cents"] and recipient["id"] != user_id and within_account_limits(db, user_id, item["amount_cents"]):
                 db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (item["amount_cents"], user_id))
                 db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (item["amount_cents"], recipient["id"]))
                 ref = "NX" + secrets.token_hex(7).upper()
@@ -597,6 +613,10 @@ def features():
                         add_notice(db, uid, "Funds added", f"{money(amount)} was added to your simulated account balance.")
                         flash(f"{money(amount)} added to your account.", "success")
                     elif action == "withdraw":
+                        if not within_account_limits(db, uid, amount):
+                            flash("Your daily or monthly outgoing limit would be exceeded.", "error")
+                            db.rollback()
+                            return redirect(url_for("features"))
                         if user["balance_cents"] < amount:
                             flash("Insufficient available balance. No withdrawal was made.", "error")
                             db.rollback()
@@ -609,6 +629,10 @@ def features():
                         flash(f"Withdrawal of {money(amount)} recorded.", "success")
                     else:
                         biller = request.form.get("biller", "").strip()[:60]
+                        if not within_account_limits(db, uid, amount):
+                            flash("Your daily or monthly outgoing limit would be exceeded.", "error")
+                            db.rollback()
+                            return redirect(url_for("features"))
                         if not biller:
                             flash("Choose a bill category.", "error")
                             db.rollback()
