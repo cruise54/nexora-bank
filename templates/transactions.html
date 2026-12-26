@@ -1,9 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Activity · NEXORA BANK{% endblock %}
 {% block content %}
-<section class="page-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transactions.</h1><p class="muted">Search and filter your latest 200 account transactions.</p></div><a class="button secondary" href="{{ url_for('statements') }}">Download PDF statement</a></section>
+<section class="page-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transactions.</h1><p class="muted">Record incoming transactions, then review and filter your latest 200 account entries.</p></div><a class="button secondary" href="{{ url_for('statements') }}">Download PDF statement</a></section>
+<section class="feature-card" style="margin-bottom:18px">
+  <h2>Add an incoming transaction</h2>
+  <p>Record simulated money received. The amount is added to the account you select.</p>
+  <form class="feature-form" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Account<select name="account_type" required><option value="current">Current account</option><option value="savings">Savings account</option></select></label>
+    <label>Amount (USD)<input type="number" name="amount" min="0.01" max="1000000" step="0.01" placeholder="500.00" required></label>
+    <label>Description<input name="description" maxlength="100" placeholder="Incoming transfer, salary, etc."></label>
+    <button type="submit">Add transaction</button>
+  </form>
+</section>
+<section class="feature-stat-grid" style="margin-bottom:18px">
+  <div class="feature-stat"><small>Current account</small><strong>{{ current_balance|money }}</strong></div>
+  <div class="feature-stat"><small>Savings account</small><strong>{{ savings_balance|money }}</strong></div>
+</section>
 <section class="activity-section standalone">
 <form class="filter-bar" method="get"><input type="search" name="q" value="{{ search }}" placeholder="Search name, note or reference"><select name="type"><option value="all" {{ 'selected' if kind=='all' else '' }}>All activity</option><option value="incoming" {{ 'selected' if kind=='incoming' else '' }}>Money in</option><option value="outgoing" {{ 'selected' if kind=='outgoing' else '' }}>Money out</option></select><button class="feature-button" type="submit">Apply filters</button></form>
 {% if transactions %}<div class="activity-list">{% for tx in transactions %}{% set incoming = tx.receiver_id == g.user.id %}
-<div class="activity-row"><div class="activity-icon {{ 'incoming' if incoming else 'outgoing' }}"><svg viewBox="0 0 24 24" aria-hidden="true">{% if incoming %}<path d="M12 4v15m-6-6 6 6 6-6"/>{% else %}<path d="M12 20V5m-6 6 6-6 6 6"/>{% endif %}</svg></div><div class="activity-main"><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Account credit' if incoming else 'Sent to ' ~ tx.receiver_name if tx.receiver_name else tx.description) }}</b><small>{{ tx.description }} · {{ tx.created_at[:16].replace('T',' ') }} UTC<br>Ref: {{ tx.reference }}</small></div><div class="activity-amount {{ 'positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</div></div>{% endfor %}</div>{% else %}<div class="dashboard-empty"><b>No matching transactions</b><p>Try changing your search or filter.</p></div>{% endif %}
+<div class="activity-row"><div class="activity-icon {{ 'incoming' if incoming else 'outgoing' }}"><svg viewBox="0 0 24 24" aria-hidden="true">{% if incoming %}<path d="M12 4v15m-6-6 6 6 6-6"/>{% else %}<path d="M12 20V5m-6 6 6-6 6 6"/>{% endif %}</svg></div><div class="activity-main"><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Account credit' if incoming else 'Sent to ' ~ tx.receiver_name if tx.receiver_name else tx.description) }}</b><small>{{ tx.description }} · {{ 'Savings account' if tx.account_type == 'savings' else 'Current account' }} · {{ tx.created_at[:16].replace('T',' ') }} UTC<br>Ref: {{ tx.reference }}</small></div><div class="activity-amount {{ 'positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</div></div>{% endfor %}</div>{% else %}<div class="dashboard-empty"><b>No matching transactions</b><p>Use the form above to add your first incoming entry.</p></div>{% endif %}
 </section>{% endblock %}
