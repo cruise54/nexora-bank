@@ -22,11 +22,18 @@
   <span class="welcome-decoration welcome-decoration-two"></span>
 </section>
 <section class="dashboard-main-grid">
-  <div class="account-balance-panel">
-    <div class="balance-panel-top"><span>AVAILABLE BALANCE</span><span class="currency-pill">USD · $</span></div>
-    <div class="balance-amount">{{ g.user.balance_cents|money }}</div>
-    <div class="balance-panel-bottom"><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div><button class="copy-button" type="button" onclick="navigator.clipboard.writeText('{{ g.user.account_number }}').then(()=>this.textContent='Copied')">Copy number</button></div>
-    <div class="balance-watermark">N</div>
+  <div class="dashboard-account-stack">
+    <article class="account-balance-panel">
+      <div class="balance-panel-top"><span>CURRENT ACCOUNT · AVAILABLE BALANCE</span><span class="currency-pill">USD · $</span></div>
+      <div class="balance-amount">{{ g.user.balance_cents|money }}</div>
+      <div class="balance-panel-bottom"><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div><button class="copy-button" type="button" onclick="navigator.clipboard.writeText('{{ g.user.account_number }}').then(()=>this.textContent='Copied')">Copy number</button></div>
+      <div class="balance-watermark">N</div>
+    </article>
+    <article class="dashboard-savings-card">
+      <div class="savings-card-top"><span class="savings-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3M12 13v4"/></svg></span><span class="savings-card-label">SAVINGS ACCOUNT</span><span class="savings-card-mark">USD</span></div>
+      <div class="savings-card-amount">{{ savings_summary.savings_cents|money }}</div>
+      <div class="savings-card-bottom"><span>{{ savings_summary.goal_count }} active savings goal{% if savings_summary.goal_count != 1 %}s{% endif %}</span><a href="{{ url_for('features') }}#savings">Manage savings <span aria-hidden="true">→</span></a></div>
+    </article>
   </div>
   <aside class="dashboard-actions-panel"><div class="form-kicker">YOUR ACCOUNT</div><h2>Quick actions</h2>
     <div class="dashboard-actions-grid">
