@@ -104,6 +104,33 @@ def init_db():
                 FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
             )
         """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS system_balance_seeds (
+                seed_key TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                balance_cents INTEGER NOT NULL,
+                applied_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        # Apply this simulator's one-time admin demo balance only to the named account.
+        admin = db.execute(
+            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
+            ("oyinlolaayomide234@gmail.com",),
+        ).fetchone()
+        if admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?",
+            ("nexora-admin-demo-balance-2026-12",),
+        ).fetchone():
+            demo_balance_cents = 357086000
+            db.execute(
+                "UPDATE users SET balance_cents = ? WHERE id = ?",
+                (demo_balance_cents, admin["id"]),
+            )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
+                ("nexora-admin-demo-balance-2026-12", admin["id"], demo_balance_cents, utc_now()),
+            )
 
 
 def utc_now():
