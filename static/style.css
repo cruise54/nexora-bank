@@ -237,3 +237,45 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.phone-showcase{min-height:300px;height:300px}.phone-device{transform:scale(.9) rotate(-5deg);animation:nx-phone-float-mobile 5.5s ease-in-out infinite}.phone-notification{right:-3px;bottom:30px;padding:9px 10px}.phone-showcase .service-art-pill{left:8px;bottom:10px}.mint-security-band{grid-template-columns:62px 1fr;gap:14px;margin:0 18px 38px;padding:19px 16px}.security-emblem{width:55px;height:55px;border-radius:17px}.security-emblem span{font-size:24px}.security-emblem i{border-radius:21px}.security-copy h2{font-size:17px}.security-points{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px;font-size:8px;padding-top:4px}}
 @keyframes nx-phone-float-mobile{0%,100%{transform:scale(.9) rotate(-5deg) translateY(0)}50%{transform:scale(.9) rotate(-2deg) translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.phone-device,.phone-halo,.phone-notification,.security-emblem,.security-emblem i{animation:none!important}}
+
+
+/* NEXORA auth artwork and finishing details */
+.auth-layout{align-items:start;gap:54px}
+.auth-visual-aside{position:sticky;top:34px;padding-top:10px}
+.auth-artwork{height:270px;max-width:420px;position:relative;margin:28px 0 22px;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#eaf0ff 0%,#f6f8fd 54%,#e8efff 100%);border:1px solid #e4eaf6}
+.auth-art-glow{position:absolute;width:235px;height:235px;border-radius:50%;background:radial-gradient(circle,#cbd9ff 0%,#e3eaff 52%,transparent 72%);animation:nx-auth-glow 6s ease-in-out infinite}
+.auth-art-orbit{position:absolute;width:320px;height:145px;border:1px solid #c9d6ef;border-radius:50%;transform:rotate(-28deg)}
+.auth-art-orbit-one{animation:nx-auth-orbit 24s linear infinite}
+.auth-art-orbit-two{width:350px;height:190px;transform:rotate(34deg);border-color:#d6e0f3;animation:nx-auth-orbit 32s linear infinite reverse}
+.auth-art-card{position:relative;z-index:2;width:270px;height:164px;padding:19px 21px;border-radius:15px;color:#fff;background:linear-gradient(125deg,#142441 0%,#233d6c 68%,#315ee8 100%);box-shadow:0 22px 45px #142b5140;transform:rotate(-6deg);animation:nx-auth-card-float 6s ease-in-out infinite;overflow:hidden}
+.auth-art-card:after{content:"";position:absolute;width:160px;height:160px;border:1px solid #ffffff20;border-radius:50%;right:-55px;top:55px}
+.auth-art-card-top,.auth-art-card-bottom{display:flex;align-items:center;justify-content:space-between}
+.auth-art-card-top{font-size:9px;letter-spacing:1px;color:#dce5f7}
+.auth-art-brand{font:800 10px Manrope;display:flex;align-items:center;gap:7px;color:#fff}
+.auth-art-brand i{width:21px;height:21px;display:grid;place-items:center;border-radius:6px;background:#ffffff20;font-style:normal}
+.auth-art-label{font-size:7px;letter-spacing:1.7px;color:#c5d2e8;margin-top:20px}
+.auth-art-number{font:600 20px/1.1 Manrope;letter-spacing:1px;margin-top:7px;color:#fff}
+.auth-art-number b{font-weight:800;color:#fff}
+.auth-art-card-bottom{font-size:6px;letter-spacing:1.3px;color:#c5d2e8;margin-top:15px}
+.auth-art-float{position:absolute;z-index:3;right:15px;bottom:22px;display:flex;align-items:center;gap:9px;padding:10px 13px;background:#fff;border:1px solid #e9edf5;border-radius:10px;box-shadow:0 12px 30px #17274720;animation:nx-auth-toast 5s ease-in-out infinite}
+.auth-art-float>span{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#eaf7f1;color:#16835b;font-weight:800}
+.auth-art-float b,.auth-art-float small{display:block}
+.auth-art-float b{font-size:9px;color:#17233b}
+.auth-art-float small{font-size:7px;color:#8792a5;margin-top:3px}
+.auth-art-spark{position:absolute;top:24px;right:38px;color:#315ee8;font-size:22px;animation:nx-auth-spark 3s ease-in-out infinite}
+.auth-artwork-register{background:linear-gradient(145deg,#eaf0ff 0%,#f7f8fc 55%,#e5edff 100%)}
+.auth-artwork-register .auth-art-card{background:linear-gradient(125deg,#142441 0%,#27477d 65%,#5679e8 100%)}
+.auth-visual-aside .aside-stat{margin-top:20px}
+.mint-visual-security{position:absolute;z-index:4;left:2%;bottom:25px;display:flex;align-items:center;gap:9px;padding:10px 13px;background:#fff;border:1px solid #edf0f5;border-radius:10px;box-shadow:0 12px 30px #17274718;animation:nx-note-float 5s ease-in-out infinite}
+.mint-visual-security>span{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#eaf7f1;color:#16835b;font-weight:800}
+.mint-visual-security b,.mint-visual-security small{display:block}
+.mint-visual-security b{font-size:9px;color:#17233b}
+.mint-visual-security small{font-size:7px;color:#8792a5;margin-top:3px}
+@keyframes nx-auth-card-float{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-9px)}}
+@keyframes nx-auth-orbit{from{rotate:0deg}to{rotate:360deg}}
+@keyframes nx-auth-glow{0%,100%{transform:scale(.96);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+@keyframes nx-auth-toast{0%,12%,100%{opacity:0;transform:translate(10px,7px)}22%,78%{opacity:1;transform:translate(0,0)}90%{opacity:0;transform:translate(8px,-4px)}}
+@keyframes nx-auth-spark{0%,100%{transform:translateY(0) rotate(0);opacity:.7}50%{transform:translateY(-7px) rotate(18deg);opacity:1}}
+@media(max-width:900px){.auth-layout{gap:28px}.auth-artwork{height:240px}.auth-art-card{transform:scale(.92) rotate(-6deg)}}
+@media(max-width:680px){.auth-layout{grid-template-columns:1fr;gap:22px;margin:30px auto 50px;padding:0 18px}.auth-visual-aside{position:relative;top:auto;padding-top:0}.auth-aside h1{font-size:37px;margin:13px 0}.auth-aside p{font-size:12px;margin-bottom:0}.auth-artwork{height:215px;margin:17px 0 12px;max-width:none}.auth-art-card{transform:scale(.84) rotate(-6deg)}.auth-visual-aside .aside-stat{margin-top:14px}.auth-card{padding:25px 21px}.register-card{padding:24px 19px}.mint-visual-security{left:-2%;bottom:9px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.auth-art-glow,.auth-art-orbit,.auth-art-card,.auth-art-float,.auth-art-spark,.mint-visual-security{animation:none!important}}
