@@ -378,10 +378,17 @@ def dashboard():
             FROM transactions
             WHERE sender_id = ? OR receiver_id = ?
         """, (g.user["id"], g.user["id"])).fetchone()
+        savings_summary = db.execute("""
+            SELECT COALESCE(SUM(saved_cents), 0) AS savings_cents,
+                   COUNT(*) AS goal_count
+            FROM savings_goals
+            WHERE user_id = ?
+        """, (g.user["id"],)).fetchone()
     return render_template(
         "dashboard.html",
         transactions=rows,
         month_summary=summary,
+        savings_summary=savings_summary,
         lifetime_transaction_count=lifetime["transaction_count"],
         month_label=datetime.now(timezone.utc).strftime("%B %Y"),
     )
