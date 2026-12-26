@@ -2,8 +2,18 @@
 {% block title %}Overview · NEXORA BANK{% endblock %}
 {% block content %}
 <section class="dashboard-welcome">
-  <div><div class="eyebrow">ACCOUNT OVERVIEW</div><h1>Good day, {{ g.user.full_name.split(' ')[0] }}.</h1><p class="muted">Here’s your account summary and recent activity.</p></div>
-  <div class="dashboard-date">{% if g.user.profile_image %}<img class="dashboard-mini-avatar" src="{{ g.user.profile_image }}" alt="">{% else %}<span class="status-dot"></span>{% endif %} Account active</div>
+  <div class="welcome-copy">
+    <div class="welcome-kicker"><span class="welcome-sparkle">✦</span> YOUR NEXORA SPACE <span class="welcome-kicker-line"></span></div>
+    <h1>Good day, <span>{{ g.user.full_name.split(' ')[0] }}</span><span class="welcome-period">.</span></h1>
+    <p class="muted">Your money overview, account details and latest activity — all in one place.</p>
+  </div>
+  <div class="dashboard-date">
+    <span class="welcome-status-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+    <span><b>Account active</b><small>You're all set</small></span>
+    <i class="welcome-live-dot"></i>
+  </div>
+  <span class="welcome-decoration welcome-decoration-one"></span>
+  <span class="welcome-decoration welcome-decoration-two"></span>
 </section>
 <section class="dashboard-main-grid">
   <div class="account-balance-panel">
