@@ -742,6 +742,39 @@ def features():
                                    (uid, amount, ref, "Simulated bill: " + biller, utc_now()))
                         add_notice(db, uid, "Bill payment recorded", f"{biller} payment of {money(amount)} was recorded.")
                         flash(f"{biller} payment of {money(amount)} completed.", "success")
+        elif action == "savings_move":
+            direction = request.form.get("direction", "")
+            amount = parse_amount(request.form.get("amount", ""))
+            if direction not in ("to_savings", "from_savings") or amount is None:
+                flash("Choose a valid savings action and amount.", "error")
+            else:
+                with db_session() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    user = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    db.execute("INSERT OR IGNORE INTO savings_accounts(user_id,balance_cents) VALUES(?,0)", (uid,))
+                    savings = db.execute("SELECT balance_cents FROM savings_accounts WHERE user_id=?", (uid,)).fetchone()["balance_cents"]
+                    if direction == "to_savings" and user["balance_cents"] < amount:
+                        db.rollback()
+                        flash("Insufficient current-account balance. No money was moved.", "error")
+                    elif direction == "from_savings" and savings < amount:
+                        db.rollback()
+                        flash("Insufficient savings balance. No money was moved.", "error")
+                    else:
+                        reference = "NX" + secrets.token_hex(7).upper()
+                        if direction == "to_savings":
+                            db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?", (amount, uid))
+                            db.execute("UPDATE savings_accounts SET balance_cents=balance_cents+? WHERE user_id=?", (amount, uid))
+                            db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
+                                       (uid, amount, reference, "Transfer to savings account", "savings", utc_now()))
+                            add_notice(db, uid, "Savings transfer completed", f"{money(amount)} moved from current account to savings.")
+                            flash(f"{money(amount)} moved to savings.", "success")
+                        else:
+                            db.execute("UPDATE savings_accounts SET balance_cents=balance_cents-? WHERE user_id=?", (amount, uid))
+                            db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (amount, uid))
+                            db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(?,?,?,?,?,?,?)",
+                                       (uid, None, amount, reference, "Transfer from savings account", "savings", utc_now()))
+                            add_notice(db, uid, "Savings transfer completed", f"{money(amount)} moved from savings to current account.")
+                            flash(f"{money(amount)} moved to your current account.", "success")
         elif action == "goal":
             name = request.form.get("goal_name", "").strip()[:60]
             target = parse_amount(request.form.get("target_amount", ""))
@@ -860,7 +893,10 @@ def features():
         month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
         spend = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
         received = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE receiver_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
-    return render_template("features.html", goals=goals, beneficiaries=beneficiaries, schedules=schedules,
+    with db_session() as db:
+        savings_balance = db.execute("SELECT COALESCE(balance_cents,0) FROM savings_accounts WHERE user_id=?", (uid,)).fetchone()
+    savings_balance = savings_balance[0] if savings_balance else 0
+    return render_template("features.html", savings_balance=savings_balance, goals=goals, beneficiaries=beneficiaries, schedules=schedules,
                            limits=limits, tickets=tickets, spend=spend, received=received, today=date.today().isoformat())
 
 
