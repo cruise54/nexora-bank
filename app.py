@@ -51,7 +51,7 @@ def init_db():
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 password_hash TEXT NOT NULL,
                 account_number TEXT NOT NULL UNIQUE,
-                balance_cents INTEGER NOT NULL DEFAULT 100000,
+                balance_cents INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS transactions (
@@ -170,7 +170,7 @@ def register():
                     account = make_account_number(db)
                     cur = db.execute(
                         "INSERT INTO users(full_name,email,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?)",
-                        (name, email, generate_password_hash(password), account, 100000, utc_now()),
+                        (name, email, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
                     db.execute(
@@ -179,7 +179,7 @@ def register():
                     )
                 session.clear()
                 session["user_id"] = user_id
-                flash("Your demo account is ready. Your $1,000 welcome balance is fictional.", "success")
+                flash("Your NEXORA account has been opened successfully.", "success")
                 return redirect(url_for("dashboard"))
             except sqlite3.IntegrityError:
                 flash("An account with that email already exists. Please sign in.", "error")
@@ -252,7 +252,7 @@ def transfer():
                         flash("That NEXORA account number was not found.", "error")
                     elif sender["balance_cents"] < amount_cents:
                         db.rollback()
-                        flash("Insufficient demo funds. No money was moved.", "error")
+                        flash("Insufficient available balance. No transfer was made.", "error")
                     else:
                         db.execute("UPDATE users SET balance_cents = balance_cents - ? WHERE id = ?", (amount_cents, sender["id"]))
                         db.execute("UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?", (amount_cents, recipient["id"]))
@@ -288,7 +288,7 @@ def transactions():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "app": "NEXORA BANK demo"}
+    return {"status": "ok", "app": "NEXORA BANK"}
 
 
 init_db()
