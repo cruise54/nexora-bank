@@ -589,3 +589,104 @@ button,a{-webkit-tap-highlight-color:transparent}
  .dashboard-actions-grid .dashboard-action b{font-size:8px}
  .dashboard-actions-grid .dashboard-action-icon{width:25px;height:25px;flex-basis:25px}
 }
+
+
+/* NEXORA customer dashboard — final mobile layout pass */
+@media(max-width:680px){
+  .dashboard-welcome,
+  .dashboard-main-grid,
+  .dashboard-account-strip,
+  .dashboard-insights,
+  .dashboard-detail-grid,
+  .dashboard-recent{
+    width:auto;
+    max-width:none;
+    margin-left:16px;
+    margin-right:16px;
+    min-width:0;
+  }
+  .dashboard-welcome{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:9px;
+    margin-top:24px;
+    margin-bottom:16px;
+  }
+  .dashboard-welcome>div:first-child{min-width:0;width:100%}
+  .dashboard-welcome h1{font-size:24px;line-height:1.25;overflow-wrap:anywhere}
+  .dashboard-welcome .muted{font-size:12px;line-height:1.5}
+  .dashboard-date{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;background:#edf7f2;border-radius:20px;color:#19815b}
+  .dashboard-main-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .account-balance-panel{width:100%;min-width:0;min-height:0;padding:19px 17px}
+  .balance-amount{font-size:clamp(25px,7.2vw,34px);line-height:1.18;letter-spacing:-1.2px;white-space:normal;overflow-wrap:anywhere}
+  .balance-panel-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .balance-panel-bottom>div{min-width:0}
+  .balance-panel-bottom>div strong{display:block;font-size:12px;overflow-wrap:anywhere}
+  .dashboard-actions-panel{width:100%;min-width:0;padding:15px}
+  .dashboard-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dashboard-actions-grid .dashboard-action{min-width:0;min-height:64px;padding:9px 8px;gap:8px}
+  .dashboard-actions-grid .dashboard-action-icon{width:30px;height:30px;flex:0 0 30px}
+  .dashboard-actions-grid .dashboard-action b{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+  .dashboard-actions-grid .dashboard-action small{font-size:8px;line-height:1.35}
+  .dashboard-actions-grid .dashboard-chevron{display:none}
+  .dashboard-account-strip{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+    padding:14px;
+    margin-top:12px;
+  }
+  .dashboard-account-strip>div{min-width:0}
+  .dashboard-account-strip>div:last-child{grid-column:1/-1;padding-top:10px;border-top:1px solid #edf0f5}
+  .dashboard-account-strip span{display:block;font-size:8px;line-height:1.4;letter-spacing:.7px}
+  .dashboard-account-strip strong{display:block;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+  .dashboard-insights,.dashboard-detail-grid{margin-top:23px}
+  .dashboard-insights .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .dashboard-insights .section-heading>div{min-width:0}
+  .dashboard-insights .section-heading h2{font-size:18px}
+  .insight-caption{max-width:135px;font-size:9px;line-height:1.4;text-align:right}
+  .insight-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .insight-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-height:68px;
+    padding:11px 13px;
+  }
+  .insight-icon{width:34px;height:34px;flex:0 0 34px;margin:0}
+  .insight-card>div{min-width:0}
+  .insight-card small{font-size:10px;white-space:normal}
+  .insight-card strong{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+  .insight-foot{font-size:8px}
+  .dashboard-detail-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .dashboard-detail-card{min-width:0;padding:16px}
+  .detail-line{gap:10px}
+  .detail-line span{flex:0 0 42%}
+  .detail-line strong{max-width:58%;overflow-wrap:anywhere}
+  .dashboard-recent{padding:15px 13px;margin-top:23px;margin-bottom:28px}
+  .dashboard-recent .section-heading{gap:8px}
+  .dashboard-recent .section-heading>div{min-width:0}
+  .dashboard-recent .section-heading h2{font-size:17px}
+  .activity-row{align-items:flex-start}
+  .activity-main{min-width:0;overflow-wrap:anywhere}
+  .activity-main small{overflow-wrap:anywhere}
+  .activity-amount{font-size:10px;flex:0 0 auto;padding-top:2px}
+}
+@media(max-width:380px){
+  .dashboard-welcome,.dashboard-main-grid,.dashboard-account-strip,
+  .dashboard-insights,.dashboard-detail-grid,.dashboard-recent{
+    margin-left:12px;margin-right:12px;
+  }
+  .dashboard-welcome h1{font-size:22px}
+  .account-balance-panel{padding:17px 14px}
+  .balance-amount{font-size:clamp(23px,7vw,29px)}
+  .dashboard-actions-grid .dashboard-action{min-height:60px;padding:8px 6px;gap:6px}
+  .dashboard-actions-grid .dashboard-action b{font-size:9px}
+  .dashboard-actions-grid .dashboard-action-icon{width:27px;height:27px;flex-basis:27px}
+  .dashboard-account-strip{padding:12px}
+  .insight-card{padding:10px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dashboard-actions-grid .dashboard-action,.insight-card{transition:none!important}
+}
