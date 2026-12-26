@@ -29,7 +29,7 @@
     {% if messages %}<section class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</section>{% endif %}
   {% endwith %}
   <main>{% block content %}{% endblock %}</main>
-  <footer><span>NEXORA BANK is a fictional financial simulator. Balances and transfers have no real-world monetary value.</span><span>© 2026 NEXORA BANK</span></footer>
+  <footer><span>Fictional financial simulator · No real funds or banking services.</span><span>© 2026 NEXORA BANK</span></footer>
 
   <script>
     (function () {
@@ -39,6 +39,7 @@
       const selectors = [
         ".mint-intro", ".mint-services", ".mint-benefits", ".mint-industries",
         ".mint-cta", ".mint-benefit-grid article", ".mint-value-grid > div",
+        ".mint-service-visual", ".mint-service-copy", ".mint-cta-inner", ".mint-section-kicker",
         ".dashboard-welcome", ".dashboard-main-grid > *", ".dashboard-account-strip",
         ".dashboard-recent", ".auth-card", ".transfer-card", ".transfer-side"
       ];
