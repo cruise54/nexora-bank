@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Virtual card · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="dashboard-welcome">
+  <div><div class="eyebrow">CARD SERVICES</div><h1>Virtual card</h1><p class="muted">Create and manage your NEXORA simulated card.</p></div>
+  <a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a>
+</section>
+<section class="virtual-card-layout">
+  <div class="virtual-card-panel">
+  {% if card %}
+    <div class="sim-card">
+      <div class="sim-card-top"><span class="sim-card-brand">NEXORA</span><span class="sim-card-chip"></span></div>
+      <div class="sim-card-label">VIRTUAL DEBIT · USD</div>
+      <div class="sim-card-number" id="card-number" data-full="{{ card.card_number }}">•••• •••• •••• {{ card.card_number[-4:] }}</div>
+      <div class="sim-card-bottom">
+        <div><small>CARDHOLDER</small><strong>{{ g.user.full_name|upper }}</strong></div>
+        <div><small>EXPIRES</small><strong>{{ card.expiry_month }}/{{ card.expiry_year }}</strong></div>
+        <div><small>SECURITY CODE</small><strong id="card-cvv" data-full="{{ card.cvv }}">•••</strong></div>
+        <span class="sim-card-network">NX</span>
+      </div>
+    </div>
+    <div class="card-status-line"><i class="card-status-dot {{ 'frozen' if card.status == 'frozen' else '' }}"></i> Card {{ card.status|title }}</div>
+    <div class="card-detail-grid">
+      <div class="card-detail"><span>CARD NUMBER</span><strong>•••• •••• •••• {{ card.card_number[-4:] }}</strong></div>
+      <div class="card-detail"><span>SPENDING LIMIT</span><strong>{{ card.spending_limit_cents|money }}</strong></div>
+      <div class="card-detail"><span>CREATED</span><strong>{{ card.created_at[:10] }}</strong></div>
+    </div>
+    <div class="card-controls">
+      <button class="button secondary" type="button" id="reveal-card" onclick="(function(){const n=document.getElementById('card-number'),c=document.getElementById('card-cvv'),b=document.getElementById('reveal-card'),show=b.dataset.show!=='1';n.textContent=show?n.dataset.full.replace(/(.{4})/g,'$1 ').trim():'•••• •••• •••• '+n.dataset.full.slice(-4);c.textContent=show?c.dataset.full:'•••';b.dataset.show=show?'1':'0';b.textContent=show?'Hide details':'Show details';})()">Show details</button>
+      <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><button class="button {{ 'primary' if card.status == 'frozen' else 'secondary' }}" type="submit">{{ 'Unfreeze card' if card.status == 'frozen' else 'Freeze card' }}</button></form>
+    </div>
+    <form method="post" class="card-limit-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="limit"><label>Set spending limit (USD)<input name="spending_limit" type="number" min="0.01" max="1000000" step="0.01" required value="{{ '%.2f'|format(card.spending_limit_cents / 100) }}"></label><button class="button primary" type="submit">Update limit</button></form>
+  {% else %}
+    <div class="card-empty"><div class="card-empty-icon">▰</div><h2>Your virtual card is ready to be created</h2><p>Create one simulated NEXORA card for this account. You can view its details, freeze it and set a spending limit.</p>
+      <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create"><button class="button primary" type="submit">Create virtual card</button></form>
+    </div>
+  {% endif %}
+  </div>
+  <p class="simulator-note">Simulation only. This is not a real payment card and cannot be used for purchases, cash withdrawals or external payment networks. Card details are illustrative account data only.</p>
+</section>
+{% endblock %}
