@@ -165,15 +165,15 @@ def register():
         name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
         phone_raw = request.form.get("phone_number", "").strip()
-        phone = re.sub(r"[\\s().-]", "", phone_raw)
+        phone = re.sub(r"[\s().-]", "", phone_raw)
         country = request.form.get("country", "").strip()
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
         if len(name) < 2 or len(name) > 80:
             flash("Enter your full name (2–80 characters).", "error")
-        elif not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email) or len(email) > 150:
+        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 150:
             flash("Enter a valid email address.", "error")
-        elif not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+        elif not re.fullmatch(r"\+?[0-9]{7,15}", phone):
             flash("Enter a valid mobile number with country code.", "error")
         elif not country or len(country) > 80:
             flash("Enter your country of residence.", "error")
@@ -190,9 +190,6 @@ def register():
                         (name, email, phone, country, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
-            except sqlite3.IntegrityError:
-                flash("An account with that email already exists. Please sign in.", "error")
-
                 session.clear()
                 session["user_id"] = user_id
                 flash("Your NEXORA account has been opened successfully.", "success")
@@ -200,7 +197,6 @@ def register():
             except sqlite3.IntegrityError:
                 flash("An account with that email already exists. Please sign in.", "error")
     return render_template("register.html")
-
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
