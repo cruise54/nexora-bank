@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Open an account · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="auth-layout"><div class="auth-aside"><div class="eyebrow">WELCOME TO NEXORA</div><h1>Your money.<br><em>Your control.</em></h1><p>Create a fictional USD account and explore the NEXORA experience.</p><div class="aside-stat"><b>$1,000.00</b><span>Demo welcome balance · no real value</span></div></div>
+<div class="auth-card"><div class="form-kicker">GET STARTED</div><h2>Open your account</h2><p class="muted">It only takes a moment.</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Full name<input name="full_name" autocomplete="name" maxlength="80" placeholder="Your full name" required></label>
+<label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+<label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
+<button class="button primary full" type="submit">Create demo account <span>↗</span></button></form>
+<p class="form-foot">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p><p class="tiny-note">Demo only. Do not use a password you use elsewhere.</p></div></section>
+{% endblock %}
