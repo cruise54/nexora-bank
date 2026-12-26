@@ -20,7 +20,7 @@
         <a href="{{ url_for('transactions') }}">Activity</a>
         <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit">Sign out</button></form>
       {% else %}
-        <a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Open demo account</a>
+        <a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Open an account</a>
       {% endif %}
     </nav>
   </header>
@@ -28,6 +28,6 @@
     {% if messages %}<section class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</section>{% endif %}
   {% endwith %}
   <main>{% block content %}{% endblock %}</main>
-  <footer><span>© {{ 2026 }} NEXORA BANK</span><span>Fictional banking simulator · USD only</span></footer>
+  <footer><span>Just for fun. NEXORA BANK is a fictional simulator. Balances and transfers have no real-world monetary value. No real deposits, withdrawals, cards, or banking services are provided.</span><span>© 2026 NEXORA BANK</span></footer>
 </body>
 </html>
