@@ -959,3 +959,41 @@ button,a{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:360px){.dashboard-service-action{padding:6px;gap:6px}.dashboard-service-action b{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.dashboard-service-action,.dashboard-notification-button{transition:none!important}}
+
+
+/* NEXORA account overview — clean, traditional US retail-banking layout */
+.dashboard-main-grid{grid-template-columns:minmax(0,1.3fr) minmax(285px,.85fr);align-items:stretch;gap:18px}
+.dashboard-account-stack{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:12px;min-width:0}
+.dashboard-account-stack .account-balance-panel{min-height:222px;padding:25px 23px;border-radius:10px;background:linear-gradient(135deg,#10264b 0%,#173d78 100%);box-shadow:0 8px 22px #122c5018}
+.dashboard-account-stack .balance-panel-top{font-size:8px;letter-spacing:1.15px;gap:8px}
+.dashboard-account-stack .balance-amount{font:700 clamp(25px,2.5vw,34px)/1.2 Manrope,sans-serif;letter-spacing:-1.1px;margin:23px 0 25px}
+.dashboard-account-stack .balance-panel-bottom>div strong{font-size:11px}
+.dashboard-savings-card{min-width:0;min-height:222px;padding:23px 21px;border:1px solid #e1e6ef;border-top:3px solid #315ee8;border-radius:10px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 20px #14234108}
+.savings-card-top{display:flex;align-items:center;gap:9px;min-width:0}
+.savings-card-icon{width:33px;height:33px;display:grid;place-items:center;border-radius:8px;background:#edf2ff;color:#244fbb;flex-shrink:0}
+.savings-card-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.savings-card-label{font-size:8px;letter-spacing:1.1px;font-weight:800;color:#69758b}
+.savings-card-mark{margin-left:auto;font-size:8px;font-weight:800;color:#7f8ba0}
+.savings-card-amount{font:700 clamp(24px,2.4vw,32px)/1.2 Manrope,sans-serif;letter-spacing:-.8px;color:#142b50;overflow-wrap:anywhere}
+.savings-card-bottom{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #edf0f5}
+.savings-card-bottom>span{font-size:9px;color:#7b8799}
+.savings-card-bottom a{font-size:10px;font-weight:700;color:#2453bd;text-decoration:none}
+.savings-card-bottom a:hover{text-decoration:underline}
+.dashboard-actions-panel{border-radius:10px;padding:21px 22px;box-shadow:0 7px 20px #14234108}
+.dashboard-actions-panel h2{font-size:18px}
+.dashboard-action{padding:11px 0;gap:9px}
+.dashboard-action-icon{width:31px;height:31px;border-radius:7px}
+.dashboard-action-icon svg,.dashboard-chevron svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+ .dashboard-main-grid{grid-template-columns:1fr}
+ .dashboard-account-stack{grid-template-columns:1fr 1fr}
+ .dashboard-actions-panel{padding:18px 22px}
+ .dashboard-actions-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+}
+@media(max-width:600px){
+ .dashboard-account-stack{grid-template-columns:1fr}
+ .dashboard-account-stack .account-balance-panel,.dashboard-savings-card{min-height:185px;padding:21px}
+ .dashboard-account-stack .balance-amount{font-size:30px;margin:20px 0}
+ .savings-card-amount{font-size:29px}
+ .dashboard-actions-grid{grid-template-columns:1fr}
+}
