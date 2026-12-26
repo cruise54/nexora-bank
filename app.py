@@ -319,7 +319,7 @@ def profile():
     if request.method == "POST":
         name = request.form.get("full_name", "").strip()
         phone_raw = request.form.get("phone_number", "").strip()
-        phone = re.sub(r"[\\s().-]", "", phone_raw)
+        phone = re.sub(r"[\s().-]", "", phone_raw)
         country = request.form.get("country", "").strip()
         address = request.form.get("address_line", "").strip()
         city = request.form.get("city", "").strip()
@@ -334,17 +334,17 @@ def profile():
         error = None
         if len(name) < 2 or len(name) > 80:
             error = "Enter your full name (2–80 characters)."
-        elif phone and not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+        elif phone and not re.fullmatch(r"\+?[0-9]{7,15}", phone):
             error = "Enter a valid mobile number with country code."
         elif len(country) > 80 or len(address) > 150 or len(city) > 80 or len(region) > 80 or len(postal) > 20:
             error = "One or more profile fields are too long."
         elif len(occupation) > 80 or len(company) > 100 or len(website) > 200 or len(bio) > 300:
             error = "Occupation, company, website or bio is too long."
-        elif website and not re.fullmatch(r"https?://[^\\s]+", website):
+        elif website and not re.fullmatch(r"https?://[^\s]+", website):
             error = "Enter a website beginning with https:// or http://."
         if not error and upload and upload.filename:
             raw = upload.read(1_000_001)
-            signatures = ((b"\\xff\\xd8\\xff", "image/jpeg"), (b"\\x89PNG\\r\\n\\x1a\\n", "image/png"),
+            signatures = ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"),
                           (b"GIF87a", "image/gif"), (b"GIF89a", "image/gif"), (b"RIFF", "image/webp"))
             mime = None
             for signature, kind in signatures:
