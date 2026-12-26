@@ -24,3 +24,7 @@
 .register-card .form-stack{gap:14px}.register-card .form-stack input{height:44px}.register-card .form-stack label{gap:7px}.register-card{padding:30px}
 @media(min-width:901px){.register-card{max-width:470px}}
 @media(max-width:680px){.register-card{padding:24px 20px}.register-card .form-stack{gap:13px}}
+
+
+/* NEXORA registration details layout */
+.register-section-title{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#8290a7;padding-top:9px;border-top:1px solid #edf0f5;margin-top:5px}.register-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.register-card{max-width:540px}.register-card .form-stack{gap:13px}.register-card .form-stack input{height:43px}@media(max-width:680px){.register-two-col{grid-template-columns:1fr;gap:13px}.register-card{max-width:none}}
