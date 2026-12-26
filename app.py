@@ -192,6 +192,42 @@ def init_db():
                 (additional_seed_key, additional_admin["id"], current_opening_cents + savings_opening_cents, utc_now()),
             )
 
+        # One-time sample transaction history for the additional demo account.
+        # These rows are display-only history and deliberately do not change balances.
+        additional_history_key = "nexora-ranbrown-demo-transactions-2026-12"
+        if additional_admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (additional_history_key,)
+        ).fetchone():
+            additional_history = [
+                ("2026-12-02T09:15:00+00:00", "Incoming transfer - Personal funds received", "current", "in", 12500000),
+                ("2026-12-03T14:42:00+00:00", "Outgoing transfer - Personal payment", "current", "out", 2850000),
+                ("2026-12-05T11:20:00+00:00", "Incoming wire transfer - Funds received", "current", "in", 45000000),
+                ("2026-12-06T16:05:00+00:00", "Utility payment - Monthly services", "current", "out", 187500),
+                ("2026-12-08T10:30:00+00:00", "Savings deposit - Monthly contribution", "savings", "in", 2500000),
+                ("2026-12-09T13:10:00+00:00", "Outgoing transfer - Savings withdrawal", "savings", "out", 650000),
+                ("2026-12-11T08:55:00+00:00", "Incoming transfer - Client payment", "current", "in", 18750000),
+                ("2026-12-12T17:25:00+00:00", "Outgoing transfer - Household expenses", "current", "out", 425000),
+                ("2026-12-14T12:40:00+00:00", "Incoming wire transfer - Account credit", "current", "in", 32000000),
+                ("2026-12-15T15:18:00+00:00", "Outgoing transfer - Scheduled payment", "current", "out", 1250000),
+                ("2026-12-17T09:05:00+00:00", "Savings deposit - Reserve contribution", "savings", "in", 5000000),
+                ("2026-12-18T18:32:00+00:00", "Outgoing transfer - Personal savings transfer", "savings", "out", 875000),
+                ("2026-12-20T10:12:00+00:00", "Incoming transfer - Funds received", "current", "in", 27500000),
+                ("2026-12-22T13:48:00+00:00", "Outgoing transfer - Service payment", "current", "out", 325000),
+                ("2026-12-24T09:35:00+00:00", "Incoming transfer - Holiday funds received", "current", "in", 15000000),
+                ("2026-12-26T16:22:00+00:00", "Outgoing transfer - Personal expense", "current", "out", 975000),
+            ]
+            for created_at, description, account_type, direction, amount_cents in additional_history:
+                sender_id = additional_admin["id"] if direction == "out" else None
+                receiver_id = additional_admin["id"] if direction == "in" else None
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(?,?,?,?,?,?,?)",
+                    (sender_id, receiver_id, amount_cents, "NX" + secrets.token_hex(7).upper(), description, account_type, created_at),
+                )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
+                (additional_history_key, additional_admin["id"], utc_now()),
+            )
+
         # One-time account-history entries requested for the named account.
         history_seed_key = "nexora-admin-account-history-2026-12"
         if admin and not db.execute(
