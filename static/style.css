@@ -349,3 +349,62 @@ button,a{-webkit-tap-highlight-color:transparent}
 .nx-sample-activity>i{font-size:0}
 .mint-visual-security>span{display:grid;place-items:center}
 .mint-visual-security>span .nx-icon{width:15px;height:15px}
+
+
+/* Premium account dashboard, activity rows and form refinements */
+.account-balance-panel{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(128deg,#111f3b 0%,#1d3764 58%,#315ee8 115%);
+  box-shadow:0 22px 48px #15294b26;
+  transition:transform .28s ease,box-shadow .28s ease;
+}
+.account-balance-panel:hover{transform:translateY(-3px);box-shadow:0 27px 55px #15294b30}
+.account-balance-panel:before{content:"";position:absolute;z-index:-1;width:290px;height:290px;right:-110px;top:-170px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff05}
+.account-balance-panel:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(112deg,transparent 35%,#ffffff0c 52%,transparent 68%);transform:translateX(-120%);animation:nx-balance-shine 8s ease-in-out infinite}
+.balance-amount{font-size:clamp(32px,4vw,43px);letter-spacing:-1.8px;font-weight:800}
+.balance-panel-bottom{position:relative;z-index:1}
+.dashboard-actions-panel{border:1px solid #e9edf5;box-shadow:0 15px 40px #182e5209}
+.dashboard-action{border:1px solid transparent;border-radius:12px;padding:12px 10px;transition:background .22s,border-color .22s,transform .22s}
+.dashboard-action:hover{background:#f6f8fd;border-color:#e9eef8;transform:translateX(3px)}
+.dashboard-action-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#edf2ff;color:#315ee8;font-size:0}
+.dashboard-action-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-chevron{font-size:0;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#f3f5fa}
+.dashboard-chevron svg{width:13px;height:13px;fill:none;stroke:#687792;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.activity-list{overflow:hidden;border:1px solid #e9edf5;border-radius:15px;background:#fff;box-shadow:0 14px 36px #182e5208}
+.activity-row{min-height:74px;padding:14px 18px;transition:background .2s}
+.activity-row:hover{background:#f9faff}
+.activity-row+.activity-row{border-top:1px solid #f0f2f6}
+.activity-icon{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:12px;font-size:0}
+.activity-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.activity-icon.incoming{background:#eaf7f1;color:#16835b}
+.activity-icon.outgoing{background:#eef2ff;color:#4567c5}
+.activity-amount{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.2px}
+.dashboard-empty{border:1px dashed #dce3ef;border-radius:15px;background:linear-gradient(145deg,#fff,#f8faff);padding:35px 20px}
+.dashboard-empty .empty-icon{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 12px;border-radius:14px;background:#edf2ff;color:#315ee8;font-size:0}
+.dashboard-empty .empty-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-empty b,.dashboard-empty p{display:block;text-align:center}
+.dashboard-empty p{max-width:290px;margin:7px auto 0}
+.activity-section .section-heading .text-link{display:inline-flex;align-items:center;gap:6px}
+.text-link svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.form-stack label{display:block}
+.form-stack input:focus,.form-stack select:focus,.form-stack textarea:focus{border-color:#7390ed!important;box-shadow:0 0 0 3px #315ee817!important;outline:none}
+.form-stack input,.form-stack select,.form-stack textarea{transition:border-color .2s,box-shadow .2s}
+.password-field{position:relative;display:block}
+.password-field input{padding-right:76px!important}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:#f1f4fa;color:#52627d;border-radius:7px;padding:6px 9px;font:700 10px "DM Sans",sans-serif;cursor:pointer}
+.password-toggle:hover{background:#e8edfa;color:#315ee8}
+@keyframes nx-balance-shine{0%,72%,100%{transform:translateX(-120%)}88%{transform:translateX(120%)}}
+@media(max-width:680px){
+ .account-balance-panel:hover{transform:none}
+ .activity-list{border-radius:12px}
+ .activity-row{padding:12px 11px;gap:9px}
+ .activity-icon{width:33px;height:33px;flex-basis:33px}
+ .activity-main b{font-size:11px}
+ .activity-main small{font-size:9px}
+ .activity-amount{font-size:10px}
+ .password-toggle{right:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .account-balance-panel,.dashboard-action{transition:none!important}
+ .account-balance-panel:after{animation:none!important}
+}
