@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}NEXORA BANK — Banking, made clear{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="live-dot"></span> THE NEXORA EXPERIENCE</div>
+    <h1>Banking that feels<br><em>refreshingly simple.</em></h1>
+    <p class="hero-lead">A modern, fictional banking experience. Create your account, explore your USD dashboard, and move demo funds instantly between NEXORA accounts.</p>
+    <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Get started <span>↗</span></a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div>
+    <div class="trust-row"><span>✦ USD accounts</span><span>✦ Instant internal transfers</span><span>✦ Activity history</span></div>
+  </div>
+  <div class="hero-art">
+    <div class="glow"></div>
+    <div class="bank-card">
+      <div class="card-top"><span class="card-logo"><b>N</b> NEXORA</span><span class="chip">▦</span></div>
+      <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div>
+      <div class="card-bottom"><span>DEMO ACCOUNT<br><b>YOUR NAME</b></span><span class="card-currency">USD</span></div>
+    </div>
+    <div class="floating-note"><span class="note-icon">↗</span><span><b>Instant transfers</b><small>Within NEXORA</small></span><strong>FAST</strong></div>
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  </div>
+</section>
+<section class="feature-strip">
+  <div><span class="feature-icon">◎</span><b>One clear balance</b><small>Your demo funds at a glance.</small></div>
+  <div><span class="feature-icon">⇄</span><b>Easy transfers</b><small>Send USD to another NEXORA account.</small></div>
+  <div><span class="feature-icon">◷</span><b>Full activity</b><small>Keep track of every demo transaction.</small></div>
+</section>
+<div class="disclaimer"><b>Just for fun.</b> NEXORA BANK is a fictional simulator. Balances and transfers have no real-world monetary value. No real deposits, withdrawals, cards, or banking services are provided.</div>
+{% endblock %}
