@@ -49,6 +49,8 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 full_name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                phone_number TEXT,
+                country TEXT,
                 password_hash TEXT NOT NULL,
                 account_number TEXT NOT NULL UNIQUE,
                 balance_cents INTEGER NOT NULL DEFAULT 0,
@@ -68,6 +70,11 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_tx_sender ON transactions(sender_id, id DESC);
             CREATE INDEX IF NOT EXISTS idx_tx_receiver ON transactions(receiver_id, id DESC);
         """)
+        user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()}
+        if "phone_number" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
+        if "country" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN country TEXT")
 
 
 def utc_now():
@@ -157,22 +164,34 @@ def register():
     if request.method == "POST":
         name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
+        phone_raw = request.form.get("phone_number", "").strip()
+        phone = re.sub(r"[\\s().-]", "", phone_raw)
+        country = request.form.get("country", "").strip()
         password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
         if len(name) < 2 or len(name) > 80:
             flash("Enter your full name (2–80 characters).", "error")
-        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 150:
+        elif not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email) or len(email) > 150:
             flash("Enter a valid email address.", "error")
-        elif len(password) < 8:
-            flash("Your password must be at least 8 characters.", "error")
+        elif not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+            flash("Enter a valid mobile number with country code.", "error")
+        elif not country or len(country) > 80:
+            flash("Enter your country of residence.", "error")
+        elif len(password) < 10:
+            flash("Choose a password with at least 10 characters.", "error")
+        elif password != confirm_password:
+            flash("Your password confirmation does not match.", "error")
         else:
             try:
                 with db_session() as db:
                     account = make_account_number(db)
                     cur = db.execute(
-                        "INSERT INTO users(full_name,email,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?)",
-                        (name, email, generate_password_hash(password), account, 0, utc_now()),
+                        "INSERT INTO users(full_name,email,phone_number,country,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                        (name, email, phone, country, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
+            except sqlite3.IntegrityError:
+                flash("An account with that email already exists. Please sign in.", "error")
 
                 session.clear()
                 session["user_id"] = user_id
