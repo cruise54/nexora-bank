@@ -164,6 +164,34 @@ def init_db():
                 (savings_seed_key, admin["id"], savings_balance_cents, utc_now()),
             )
 
+        # One-time opening balances requested for the additional NEXORA account.
+        additional_admin = db.execute(
+            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
+            ("Ranbrown429@hotmail.com",),
+        ).fetchone()
+        additional_seed_key = "nexora-ranbrown-opening-balances-2026-12"
+        if additional_admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (additional_seed_key,)
+        ).fetchone():
+            current_opening_cents = 25879965
+            savings_opening_cents = 876683000
+            db.execute(
+                "UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?",
+                (current_opening_cents, additional_admin["id"]),
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO savings_accounts(user_id, balance_cents) VALUES(?, 0)",
+                (additional_admin["id"],),
+            )
+            db.execute(
+                "UPDATE savings_accounts SET balance_cents = balance_cents + ? WHERE user_id = ?",
+                (savings_opening_cents, additional_admin["id"]),
+            )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
+                (additional_seed_key, additional_admin["id"], current_opening_cents + savings_opening_cents, utc_now()),
+            )
+
         # One-time account-history entries requested for the named account.
         history_seed_key = "nexora-admin-account-history-2026-12"
         if admin and not db.execute(
