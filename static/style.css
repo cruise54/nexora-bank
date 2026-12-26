@@ -325,3 +325,27 @@ button,a{-webkit-tap-highlight-color:transparent}
 @keyframes nx-chart-pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
 @media(max-width:700px){.nx-insight-section{padding-top:12px;padding-bottom:55px}.nx-insight-heading{display:block}.nx-insight-heading>p{margin-top:12px}.nx-insight-board{grid-template-columns:1fr}.nx-insight-main{border-right:0;border-bottom:1px solid #edf0f5;padding:22px 19px 17px}.nx-insight-side{padding:21px 19px}.nx-board-balance{font-size:31px}.nx-experience-pills{justify-content:flex-start;gap:12px 18px;padding:18px 4px 0}.nx-experience-pills span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.nx-chart-line,.nx-chart-point{animation:none!important;stroke-dashoffset:0}}
+
+/* Refined homepage icon system: consistent, crisp line artwork */
+.nx-icon{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.mint-activity-icon .nx-icon{width:18px;height:18px}
+.phone-quick-actions>span>.nx-icon{width:15px;height:15px}
+.phone-transaction .nx-icon{width:12px;height:12px}
+.transfer-arrow .nx-icon{width:25px;height:25px}
+.security-emblem .nx-icon{width:35px;height:35px;stroke-width:1.65}
+.security-points b .nx-icon{width:11px;height:11px}
+.mint-benefit-grid article>span .nx-icon{width:21px;height:21px}
+.nx-board-change .nx-icon{display:inline-block;width:12px;height:12px;vertical-align:-2px}
+.nx-sample-activity .nx-icon{width:15px;height:15px}
+.mint-activity-icon{display:grid;place-items:center}
+.phone-quick-actions>span{min-width:27px}
+.phone-quick-actions>span>.nx-icon{color:#315ee8}
+.phone-transaction i{font-size:0}
+.transfer-arrow{display:grid;place-items:center}
+.security-emblem span{display:grid;place-items:center}
+.security-points b{font-size:0}
+.mint-benefit-grid article>span{display:grid;place-items:center}
+.nx-board-change span{display:inline-flex;vertical-align:middle}
+.nx-sample-activity>i{font-size:0}
+.mint-visual-security>span{display:grid;place-items:center}
+.mint-visual-security>span .nx-icon{width:15px;height:15px}
