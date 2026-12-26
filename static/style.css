@@ -997,3 +997,115 @@ button,a{-webkit-tap-highlight-color:transparent}
  .savings-card-amount{font-size:29px}
  .dashboard-actions-grid{grid-template-columns:1fr}
 }
+
+
+/* NEXORA complete account-overview redesign: classic US retail banking structure */
+.boa-dashboard{width:min(1120px,calc(100% - 48px));margin:32px auto 64px;color:#1b2b45}
+.boa-page-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 22px;border-bottom:1px solid #dce2ea}
+.boa-eyebrow{display:block;color:#68778c;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.boa-page-head h1{font:700 27px/1.2 Manrope,sans-serif;letter-spacing:-.55px;color:#172b4d;margin:8px 0 5px}
+.boa-page-head p{margin:0;color:#68778c;font-size:12px}
+.boa-notice-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #d8dee8;border-radius:4px;background:#fff;color:#174b91;text-decoration:none;font-size:11px;font-weight:700}
+.boa-notice-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.boa-notice-link:hover{background:#f3f6fa;border-color:#9cabc0}
+.boa-sim-note{display:flex;align-items:center;gap:9px;margin:17px 0 24px;padding:10px 13px;background:#f2f5f9;border-left:3px solid #b32635;color:#5d6b7f;font-size:10px;line-height:1.5}
+.boa-note-mark{width:16px;height:16px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#e3eaf3;color:#244d80;font:700 10px Georgia}
+.boa-section{background:#fff;border:1px solid #dce2e9;border-radius:3px;box-shadow:0 2px 6px #1b2b4508}
+.boa-section-title{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 20px 14px}
+.boa-section-title h2{font:700 17px/1.3 Manrope,sans-serif;color:#1b2f50;margin:5px 0 0}
+.boa-section-title>a,.boa-section-title>div+ a{font-size:10px;color:#174b91;font-weight:700;text-decoration:none;white-space:nowrap}
+.boa-section-title>a span{font-size:17px;vertical-align:-1px;margin-left:4px}
+.boa-accounts{margin-bottom:17px}
+.boa-account-table{border-top:1px solid #e5e9ef}
+.boa-account-row{display:grid;grid-template-columns:minmax(190px,1.2fr) minmax(120px,.8fr) minmax(145px,.85fr) 22px;align-items:center;gap:15px;padding:14px 20px;border-bottom:1px solid #e9edf2}
+.boa-account-head{padding-top:10px;padding-bottom:10px;background:#f7f8fa;color:#758197;font-size:8px;font-weight:800;letter-spacing:1px}
+.boa-account-name{display:flex;align-items:center;gap:11px;min-width:0}
+.boa-account-symbol{width:35px;height:35px;flex-shrink:0;display:grid;place-items:center;border-radius:3px;background:#edf2f8;color:#1e4e8c}
+.boa-savings-symbol{background:#f8f0ed;color:#a33a3e}
+.boa-account-symbol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.boa-account-name b,.boa-account-name small{display:block}
+.boa-account-name b{font-size:11px;color:#1c3151}
+.boa-account-name small{margin-top:4px;font-size:9px;color:#7b8798}
+.boa-account-number{font-size:10px;color:#596a80;overflow-wrap:anywhere}
+.boa-account-balance{font:700 15px Manrope,sans-serif;color:#182e50;white-space:nowrap}
+.boa-row-arrow{font-size:23px;color:#1b5799;text-decoration:none;text-align:right}
+.boa-account-footer{display:flex;align-items:center;justify-content:flex-end;gap:22px;padding:13px 20px;background:#fafbfc}
+.boa-account-footer span{font-size:10px;color:#66758a}
+.boa-account-footer strong{font:700 14px Manrope;color:#17345e}
+.boa-quick-section{margin-bottom:17px}
+.boa-quick-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:1px solid #e7ebf0}
+.boa-quick-grid>a{min-height:91px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 5px;border-right:1px solid #edf0f3;color:#174b91;text-decoration:none;text-align:center}
+.boa-quick-grid>a:last-child{border-right:0}
+.boa-quick-grid>a:hover{background:#f6f8fb}
+.boa-quick-icon{width:31px;height:31px;display:grid;place-items:center;color:#1e5797}
+.boa-quick-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.boa-quick-grid b{font-size:9px;font-weight:700;color:#28415f}
+.boa-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-bottom:17px}
+.boa-period-tag{padding:5px 7px;background:#f1f4f8;color:#65758b;font-size:8px;font-weight:800;letter-spacing:.7px}
+.boa-summary-line,.boa-detail-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid #edf0f3}
+.boa-summary-line>span,.boa-detail-line>span{font-size:10px;color:#69788b}
+.boa-summary-line>strong,.boa-detail-line>b{font-size:10px;color:#253a58;font-weight:700;text-align:right}
+.boa-summary-line>span{display:flex;align-items:center;gap:9px}
+.boa-summary-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.boa-in-dot{background:#2d8a69}.boa-out-dot{background:#b23c45}.boa-count-dot{background:#5278a7}
+.boa-status-active{display:inline-flex;align-items:center;gap:6px;color:#237755!important}
+.boa-status-active i{width:6px;height:6px;border-radius:50%;background:#27966d}
+.boa-text-link{display:inline-block;margin:12px 20px 17px;color:#174b91;font-size:10px;font-weight:700;text-decoration:none}
+.boa-text-link span{font-size:17px;vertical-align:-1px;margin-left:4px}
+.boa-activity-section{margin-bottom:18px}
+.boa-activity-table{border-top:1px solid #e7ebf0}
+.boa-activity-head,.boa-activity-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(130px,.8fr) minmax(105px,.65fr);align-items:center;gap:15px;padding:11px 20px}
+.boa-activity-head{background:#f7f8fa;color:#758197;font-size:8px;font-weight:800;letter-spacing:1px}
+.boa-activity-row{min-height:57px;border-top:1px solid #edf0f3}
+.boa-activity-description{display:flex;align-items:center;gap:10px;min-width:0}
+.boa-activity-description>span{min-width:0}
+.boa-activity-description b,.boa-activity-description small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boa-activity-description b{font-size:10px;color:#243957}
+.boa-activity-description small{margin-top:4px;font-size:9px;color:#8490a0}
+.boa-credit,.boa-debit{width:26px;height:26px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:14px;font-weight:700}
+.boa-credit{background:#eaf4ef;color:#27815c}.boa-debit{background:#f8eded;color:#a33c43}
+.boa-activity-date{font-size:9px;color:#758196}
+.boa-activity-row>strong{font-size:11px;text-align:right;color:#273a55;white-space:nowrap}
+.boa-activity-row>strong.boa-positive{color:#247b59}
+.boa-no-activity{padding:30px 18px;text-align:center}
+.boa-empty-symbol{width:32px;height:32px;margin:0 auto 9px;display:grid;place-items:center;border-radius:50%;background:#edf2f8;color:#1d548f;font-size:18px}
+.boa-no-activity b{display:block;font-size:11px;color:#263b59}
+.boa-no-activity p{font-size:9px;color:#8490a0;margin:5px 0 0}
+.boa-bottom-note{padding:13px 0;color:#8994a3;font-size:8px;font-weight:700;letter-spacing:1.1px;text-align:center}
+@media(max-width:900px){
+ .boa-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .boa-quick-grid>a:nth-child(4){border-right:0}
+ .boa-quick-grid>a:nth-child(n+5){border-top:1px solid #edf0f3}
+ .boa-account-row{grid-template-columns:minmax(165px,1.2fr) minmax(100px,.8fr) minmax(125px,.85fr) 18px;gap:10px}
+}
+@media(max-width:640px){
+ .boa-dashboard{width:calc(100% - 28px);margin:23px auto 42px}
+ .boa-page-head{align-items:flex-start;padding-bottom:16px}
+ .boa-page-head h1{font-size:23px}
+ .boa-page-head p{max-width:245px;font-size:10px;line-height:1.5}
+ .boa-notice-link{padding:8px 9px;font-size:0;gap:0}
+ .boa-notice-link svg{width:19px;height:19px}
+ .boa-sim-note{margin:13px 0 17px;font-size:9px}
+ .boa-section-title{padding:15px 14px 12px}
+ .boa-section-title h2{font-size:15px}
+ .boa-account-head{display:none}
+ .boa-account-row{grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;padding:13px 13px}
+ .boa-account-name{grid-column:1;grid-row:1}
+ .boa-account-number{grid-column:1;grid-row:2;padding-left:46px;font-size:9px}
+ .boa-account-balance{grid-column:2;grid-row:1/3;font-size:13px}
+ .boa-row-arrow{grid-column:3;grid-row:1/3}
+ .boa-account-footer{padding:12px 13px;gap:10px}
+ .boa-account-footer span{font-size:9px}
+ .boa-account-footer strong{font-size:12px}
+ .boa-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .boa-quick-grid>a{min-height:79px;gap:7px;padding:9px 2px}
+ .boa-quick-grid b{font-size:8px}
+ .boa-quick-icon svg{width:20px;height:20px}
+ .boa-overview-grid{grid-template-columns:1fr;gap:13px}
+ .boa-summary-line,.boa-detail-line{padding:11px 14px}
+ .boa-activity-head{display:none}
+ .boa-activity-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px 13px}
+ .boa-activity-description{grid-column:1;grid-row:1/3}
+ .boa-activity-date{grid-column:2;grid-row:1;font-size:8px;text-align:right}
+ .boa-activity-row>strong{grid-column:2;grid-row:2;font-size:10px}
+}
