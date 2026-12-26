@@ -1109,3 +1109,17 @@ button,a{-webkit-tap-highlight-color:transparent}
  .boa-activity-date{grid-column:2;grid-row:1;font-size:8px;text-align:right}
  .boa-activity-row>strong{grid-column:2;grid-row:2;font-size:10px}
 }
+
+
+/* Dashboard-only banking masthead treatment */
+.boa-body .topbar{height:72px;padding-left:max(calc((100% - 1120px)/2),24px);padding-right:max(calc((100% - 1120px)/2),24px);border-bottom:3px solid #b32635;box-shadow:0 2px 7px #1b2b4508}
+.boa-body .brand-mark{border-radius:3px;background:#174b83;box-shadow:none}
+.boa-body .brand{color:#18345a}
+.boa-body .account-navigation{gap:22px}
+.boa-body .account-navigation>a{font-size:11px;color:#24466f}
+.boa-body .account-navigation>a:hover{color:#b32635}
+.boa-body .account-navigation .nav-signout{font-size:11px;color:#24466f}
+@media(max-width:680px){
+ .boa-body .topbar{height:64px;padding:0 15px}
+ .boa-body .account-navigation{gap:7px}
+}
