@@ -73,7 +73,7 @@
         <div class="boa-activity-head"><span>DESCRIPTION</span><span>DATE</span><span>AMOUNT</span></div>
         {% for tx in transactions %}{% set incoming = tx.receiver_id == g.user.id %}
           <div class="boa-activity-row">
-            <span class="boa-activity-description"><i class="{{ 'boa-credit' if incoming else 'boa-debit' }}">{{ '↓' if incoming else '↑' }}</i><span><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Account credit' if incoming else 'Sent to ' ~ tx.receiver_name) }}</b><small>{{ tx.description }}</small></span></span>
+            <span class="boa-activity-description"><i class="{{ 'boa-credit' if incoming else 'boa-debit' }}">{{ '↓' if incoming else '↑' }}</i><span><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else (tx.description if incoming else (('Sent to ' ~ tx.receiver_name) if tx.receiver_name else tx.description)) }}</b><small>{{ tx.description }}</small></span></span>
             <span class="boa-activity-date">{{ tx.created_at[:16].replace('T',' ') }} UTC</span>
             <strong class="{{ 'boa-positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</strong>
           </div>
