@@ -316,6 +316,7 @@ def register():
                         (name, email, phone, country, date_of_birth, address_line, city, state_region, postal_code, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
+                    db.execute("INSERT OR IGNORE INTO account_limits(user_id) VALUES(?)", (user_id,))
                 session.clear()
                 session["user_id"] = user_id
                 flash("Your NEXORA account has been opened successfully.", "success")
@@ -690,8 +691,15 @@ def features():
                         flash("Savings goal contribution added.", "success")
         elif action == "delete_goal":
             with db_session() as db:
+                goal = db.execute("SELECT * FROM savings_goals WHERE id=? AND user_id=?", (request.form.get("goal_id"), uid)).fetchone()
+                if goal and goal["saved_cents"]:
+                    db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (goal["saved_cents"], uid))
+                    ref = "NX" + secrets.token_hex(7).upper()
+                    db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(NULL,?,?,?,?,?)",
+                               (uid, goal["saved_cents"], ref, "Savings goal returned: " + goal["goal_name"], utc_now()))
+                    add_notice(db, uid, "Savings goal closed", f"{money(goal['saved_cents'])} was returned to your available balance.")
                 db.execute("DELETE FROM savings_goals WHERE id=? AND user_id=?", (request.form.get("goal_id"), uid))
-            flash("Savings goal removed.", "success")
+            flash("Savings goal removed. Any saved amount was returned to your available balance.", "success")
         elif action == "beneficiary":
             name = request.form.get("recipient_name", "").strip()[:80]
             account = request.form.get("account_number", "").strip()
