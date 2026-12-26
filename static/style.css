@@ -481,3 +481,86 @@ button,a{-webkit-tap-highlight-color:transparent}
 .card-empty{text-align:center;padding:35px 20px}.card-empty-icon{width:54px;height:54px;margin:0 auto 15px;display:grid;place-items:center;border-radius:16px;background:#edf2ff;color:#315ee8;font-size:23px}.card-empty h2{font:800 20px Manrope;color:#172746;margin:0 0 8px}.card-empty p{max-width:400px;margin:0 auto 18px;color:#8793a7;font-size:11px;line-height:1.7}.simulator-note{margin-top:17px;color:#8c97a9;font-size:9px;line-height:1.6;text-align:center}
 @media(max-width:650px){.profile-card-edit{padding:21px 17px}.profile-edit-form .form-grid{grid-template-columns:1fr;gap:12px}.profile-identity{align-items:flex-start}.virtual-card-layout{padding:0 16px}.virtual-card-panel{padding:17px}.sim-card{min-height:205px;padding:21px 19px}.sim-card-label{margin-top:30px}.sim-card-number{font-size:17px;letter-spacing:1px}.card-detail-grid{gap:7px}.card-detail{padding:10px 8px}.card-detail strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sim-card{animation:none!important}}
+
+
+/* Mobile-first customer dashboard layout refinement */
+.dashboard-welcome,.dashboard-main-grid,.dashboard-account-strip,.dashboard-insights,.dashboard-detail-grid,.dashboard-recent{
+  width:calc(100% - 48px);max-width:1064px;margin-left:auto;margin-right:auto
+}
+.dashboard-welcome{margin-top:34px;margin-bottom:20px}
+.dashboard-welcome h1{font-size:clamp(24px,3vw,32px)}
+.dashboard-main-grid{align-items:stretch;gap:14px}
+.account-balance-panel{min-width:0;min-height:205px;padding:25px 26px;border-radius:16px}
+.balance-amount{overflow-wrap:anywhere;line-height:1.15}
+.dashboard-actions-panel{min-width:0;padding:20px;border-radius:16px}
+.dashboard-action{min-width:0;gap:10px}
+.dashboard-action>span:nth-child(2){min-width:0}
+.dashboard-action small{line-height:1.45}
+.dashboard-account-strip{margin-top:13px}
+.dashboard-insights,.dashboard-detail-grid{margin-top:25px}
+.dashboard-recent{margin-top:26px;margin-bottom:40px}
+@media(max-width:900px){
+ .dashboard-welcome,.dashboard-insights,.dashboard-detail-grid{width:calc(100% - 48px)}
+ .dashboard-main-grid,.dashboard-account-strip,.dashboard-recent{width:calc(100% - 48px)}
+ .dashboard-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}
+}
+@media(max-width:680px){
+ .dashboard-welcome,.dashboard-insights,.dashboard-detail-grid{width:calc(100% - 32px)}
+ .dashboard-main-grid,.dashboard-account-strip,.dashboard-recent{width:calc(100% - 32px);margin-left:16px;margin-right:16px}
+ .dashboard-welcome{margin-top:25px;margin-bottom:17px;padding:0;gap:10px}
+ .dashboard-welcome h1{font-size:25px;line-height:1.2;letter-spacing:-.7px;margin:7px 0 5px}
+ .dashboard-welcome .muted{font-size:11px}
+ .dashboard-date{font-size:10px}
+ .dashboard-main-grid{display:flex;flex-direction:column;gap:11px}
+ .account-balance-panel{min-height:182px;padding:20px 19px;border-radius:14px}
+ .balance-panel-top{font-size:8px;letter-spacing:1.2px}
+ .balance-amount{font-size:clamp(27px,8vw,35px);margin:22px 0 18px}
+ .balance-panel-bottom>div span{font-size:7px}
+ .balance-panel-bottom>div strong{font-size:12px;letter-spacing:.5px}
+ .copy-button{padding:7px 9px;font-size:9px;white-space:nowrap}
+ .dashboard-actions-panel{padding:15px;border-radius:14px}
+ .dashboard-actions-panel h2{font-size:16px;margin:6px 0 10px}
+ .dashboard-actions-panel .form-kicker{font-size:8px}
+ .dashboard-action{padding:10px 7px;border-radius:9px}
+ .dashboard-action-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
+ .dashboard-action b{font-size:10px}
+ .dashboard-action small{font-size:8px;line-height:1.4}
+ .dashboard-chevron{flex:0 0 19px;width:19px;height:19px}
+ .dashboard-account-strip{margin-top:10px;padding:12px;border-radius:11px;gap:11px 9px}
+ .dashboard-account-strip span{font-size:7px;letter-spacing:.8px;margin-bottom:4px}
+ .dashboard-account-strip strong{font-size:9px;line-height:1.4}
+ .dashboard-insights,.dashboard-detail-grid{margin-top:21px}
+ .dashboard-insights .section-heading{align-items:flex-end;gap:8px;margin-bottom:11px}
+ .dashboard-insights .section-heading h2{font-size:17px}
+ .insight-caption{font-size:8px;max-width:125px;line-height:1.4}
+ .insight-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .insight-card{display:block;min-width:0;min-height:94px;padding:10px 8px;border-radius:10px}
+ .insight-icon{width:28px;height:28px;margin-bottom:8px;border-radius:8px}
+ .insight-icon svg{width:14px;height:14px}
+ .insight-card small{font-size:8px;white-space:nowrap}
+ .insight-card strong{font-size:clamp(10px,3.2vw,14px);letter-spacing:-.3px;overflow-wrap:anywhere;margin:4px 0}
+ .insight-foot{font-size:7px}
+ .dashboard-detail-grid{grid-template-columns:1fr;gap:10px}
+ .dashboard-detail-card{padding:14px;border-radius:11px}
+ .detail-card-heading{padding-bottom:11px}
+ .detail-card-heading b{font-size:11px}
+ .detail-card-heading small{font-size:8px}
+ .detail-line{padding:9px 0;font-size:9px}
+ .detail-line strong{font-size:9px}
+ .security-status-line{margin:13px 0 10px}
+ .security-status-line strong{font-size:10px}
+ .security-status-line small,.security-tip{font-size:8px}
+ .dashboard-recent{margin-top:21px;margin-bottom:28px;padding:15px 12px;border-radius:12px}
+ .dashboard-recent .section-heading h2{font-size:16px}
+ .dashboard-recent .form-kicker{font-size:8px}
+ .dashboard-recent .text-link{font-size:9px}
+ .dashboard-empty{padding:25px 13px}
+ .dashboard-empty b{font-size:11px}
+ .dashboard-empty p{font-size:9px;line-height:1.5}
+}
+@media(max-width:360px){
+ .insight-grid{gap:5px}
+ .insight-card{padding:9px 6px}
+ .insight-card strong{font-size:10px}
+ .dashboard-action small{max-width:180px}
+}
