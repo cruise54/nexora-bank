@@ -5,7 +5,40 @@
 <div class="auth-card register-card"><div class="form-kicker">ACCOUNT REGISTRATION</div><h2>Open your account</h2><p class="muted">Enter your details to get started.</p>
 <form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="register-section-title">PERSONAL INFORMATION</div>
 <label>Full legal name<input name="full_name" autocomplete="name" maxlength="80" placeholder="As you would like it on your account" required></label>
-<label>Date of birth<input type="date" name="date_of_birth" autocomplete="bday" min="1900-01-01" required></label>
+<div class="register-section-title">DATE OF BIRTH</div>
+<div class="register-two-col dob-controls">
+<label>Calendar date<input id="dob-date" type="date" name="date_of_birth" autocomplete="bday" min="1900-01-01" required></label>
+<label>Choose birth year<select id="dob-year" aria-label="Choose birth year" required><option value="">Select year</option></select></label>
+</div>
+<p class="tiny-note">Choose your birth year directly, then select the month and day on the calendar.</p>
+<script>
+(function () {
+  const dateInput = document.getElementById("dob-date");
+  const yearSelect = document.getElementById("dob-year");
+  if (!dateInput || !yearSelect) return;
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  dateInput.max = today.toISOString().slice(0, 10);
+  for (let year = currentYear; year >= 1900; year--) {
+    const option = document.createElement("option");
+    option.value = String(year);
+    option.textContent = String(year);
+    yearSelect.appendChild(option);
+  }
+  dateInput.addEventListener("change", function () {
+    yearSelect.value = dateInput.value ? dateInput.value.slice(0, 4) : "";
+  });
+  yearSelect.addEventListener("change", function () {
+    if (!yearSelect.value) return;
+    const year = yearSelect.value;
+    const monthDay = dateInput.value ? dateInput.value.slice(5) : "01-01";
+    let nextDate = year + "-" + monthDay;
+    if (nextDate > dateInput.max) nextDate = dateInput.max;
+    dateInput.value = nextDate;
+    dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+})();
+</script>
 <div class="register-section-title">CONTACT DETAILS</div>
 <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="150" required></label>
 <label>Mobile number<input type="tel" name="phone_number" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567" required></label>
