@@ -3,7 +3,7 @@ import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
@@ -51,6 +51,11 @@ def init_db():
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 phone_number TEXT,
                 country TEXT,
+                date_of_birth TEXT,
+                address_line TEXT,
+                city TEXT,
+                state_region TEXT,
+                postal_code TEXT,
                 password_hash TEXT NOT NULL,
                 account_number TEXT NOT NULL UNIQUE,
                 balance_cents INTEGER NOT NULL DEFAULT 0,
@@ -75,6 +80,9 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
         if "country" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN country TEXT")
+        for column in ("date_of_birth", "address_line", "city", "state_region", "postal_code"):
+            if column not in user_columns:
+                db.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
 
 
 def utc_now():
@@ -165,29 +173,53 @@ def register():
         name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
         phone_raw = request.form.get("phone_number", "").strip()
-        phone = re.sub(r"[\s().-]", "", phone_raw)
+        phone = re.sub(r"[\\s().-]", "", phone_raw)
         country = request.form.get("country", "").strip()
+        date_of_birth = request.form.get("date_of_birth", "").strip()
+        address_line = request.form.get("address_line", "").strip()
+        city = request.form.get("city", "").strip()
+        state_region = request.form.get("state_region", "").strip()
+        postal_code = request.form.get("postal_code", "").strip()
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
+        error = None
         if len(name) < 2 or len(name) > 80:
-            flash("Enter your full name (2–80 characters).", "error")
-        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 150:
-            flash("Enter a valid email address.", "error")
-        elif not re.fullmatch(r"\+?[0-9]{7,15}", phone):
-            flash("Enter a valid mobile number with country code.", "error")
+            error = "Enter your full name (2–80 characters)."
+        elif not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email) or len(email) > 150:
+            error = "Enter a valid email address."
+        elif not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+            error = "Enter a valid mobile number with country code."
         elif not country or len(country) > 80:
-            flash("Enter your country of residence.", "error")
-        elif len(password) < 10:
-            flash("Choose a password with at least 10 characters.", "error")
-        elif password != confirm_password:
-            flash("Your password confirmation does not match.", "error")
+            error = "Enter your country of residence."
+        else:
+            try:
+                birth_date = date.fromisoformat(date_of_birth)
+                valid_birth_date = date(1900, 1, 1) <= birth_date <= date.today()
+            except ValueError:
+                valid_birth_date = False
+            if not valid_birth_date:
+                error = "Enter a valid date of birth."
+            elif not address_line or len(address_line) > 150:
+                error = "Enter your residential address (up to 150 characters)."
+            elif not city or len(city) > 80:
+                error = "Enter your city."
+            elif not state_region or len(state_region) > 80:
+                error = "Enter your state or region."
+            elif not postal_code or len(postal_code) > 20:
+                error = "Enter your postal or ZIP code."
+            elif len(password) < 10:
+                error = "Choose a password with at least 10 characters."
+            elif password != confirm_password:
+                error = "Your password confirmation does not match."
+        if error:
+            flash(error, "error")
         else:
             try:
                 with db_session() as db:
                     account = make_account_number(db)
                     cur = db.execute(
-                        "INSERT INTO users(full_name,email,phone_number,country,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?,?,?)",
-                        (name, email, phone, country, generate_password_hash(password), account, 0, utc_now()),
+                        "INSERT INTO users(full_name,email,phone_number,country,date_of_birth,address_line,city,state_region,postal_code,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (name, email, phone, country, date_of_birth, address_line, city, state_region, postal_code, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
                 session.clear()
