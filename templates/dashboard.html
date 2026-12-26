@@ -31,6 +31,7 @@
     </div>
   </aside>
   <div class="dashboard-service-link"><a class="detail-card-link" href="{{ url_for('features') }}">Explore all account services, savings goals and support →</a> <a class="detail-card-link" href="{{ url_for('notifications') }}">View notifications →</a> <a class="detail-card-link" href="{{ url_for('statements') }}">Download statement →</a></div>
+  <div class="dashboard-service-link dashboard-service-shortcuts"><a href="{{ url_for('features') }}#add-funds">＋ Add funds</a><a href="{{ url_for('features') }}#withdraw">↗ Withdraw</a><a href="{{ url_for('features') }}#bill-pay">Pay a bill</a><a href="{{ url_for('features') }}#savings">Savings goals</a></div>
 </section>
 <section class="dashboard-account-strip"><div><span>ACCOUNT HOLDER</span><strong>{{ g.user.full_name }}</strong></div><div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div></section>
 <section class="dashboard-insights">
