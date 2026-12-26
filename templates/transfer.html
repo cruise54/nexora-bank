@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Transfer · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">MOVE MONEY</div><h1>Make a transfer.</h1><p class="muted">Send demo USD instantly to another NEXORA account.</p></div><a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a></section>
+<section class="transfer-layout"><div class="transfer-card"><div class="form-kicker">INTERNAL TRANSFER</div><h2>Recipient details</h2><p class="muted">Transfers only work between NEXORA demo accounts.</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Recipient account number<input name="account_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit account number" required></label>
+<label>Amount (USD)<div class="amount-input"><span>$</span><input type="number" name="amount" min="0.01" max="1000000" step="0.01" placeholder="0.00" required></div></label>
+<label>Payment note <span class="optional">OPTIONAL</span><input name="note" maxlength="100" placeholder="What is this transfer for?"></label>
+<div class="available-line"><span>Available demo balance</span><b>{{ g.user.balance_cents|money }}</b></div>
+<button class="button primary full" type="submit">Review & send demo transfer <span>↗</span></button></form>
+<p class="tiny-note">The transfer is simulated and has no real monetary value. Check the account number before sending.</p></div>
+<aside class="transfer-side"><div class="side-icon">⇄</div><h3>Inside NEXORA</h3><p>Move demo funds between NEXORA accounts. Both accounts update together and the transfer appears in your activity history.</p><div class="side-rule"></div><b>USD only</b><small>No external bank transfers, deposits, or withdrawals.</small></aside></section>
+{% endblock %}
