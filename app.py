@@ -77,6 +77,7 @@ def init_db():
                 amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
                 reference TEXT NOT NULL UNIQUE,
                 description TEXT NOT NULL,
+                account_type TEXT NOT NULL DEFAULT 'current',
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(sender_id) REFERENCES users(id),
                 FOREIGN KEY(receiver_id) REFERENCES users(id)
@@ -84,6 +85,9 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_tx_sender ON transactions(sender_id, id DESC);
             CREATE INDEX IF NOT EXISTS idx_tx_receiver ON transactions(receiver_id, id DESC);
         """)
+        transaction_columns = {row["name"] for row in db.execute("PRAGMA table_info(transactions)").fetchall()}
+        if "account_type" not in transaction_columns:
+            db.execute("ALTER TABLE transactions ADD COLUMN account_type TEXT NOT NULL DEFAULT 'current'")
         user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()}
         if "phone_number" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
@@ -561,9 +565,29 @@ def transfer():
     return render_template("transfer.html")
 
 
-@app.get("/transactions")
+@app.route("/transactions", methods=["GET", "POST"])
 @login_required
 def transactions():
+    if request.method == "POST":
+        amount = parse_amount(request.form.get("amount", ""))
+        account_type = request.form.get("account_type", "current")
+        description = request.form.get("description", "").strip()[:100] or "Incoming transaction"
+        if amount is None or account_type not in ("current", "savings"):
+            flash("Enter a valid amount and account.", "error")
+            return redirect(url_for("transactions"))
+        with db_session() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if account_type == "savings":
+                db.execute("INSERT OR IGNORE INTO savings_accounts(user_id,balance_cents) VALUES(?,0)", (g.user["id"],))
+                db.execute("UPDATE savings_accounts SET balance_cents=balance_cents+? WHERE user_id=?", (amount, g.user["id"]))
+            else:
+                db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (amount, g.user["id"]))
+            reference = "NX" + secrets.token_hex(7).upper()
+            db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
+                       (g.user["id"], amount, reference, description, account_type, utc_now()))
+            add_notice(db, g.user["id"], "Incoming transaction recorded", f"{money(amount)} added to your {account_type} account.")
+        flash(f"{money(amount)} added to your {account_type} account.", "success")
+        return redirect(url_for("transactions"))
     search = request.args.get("q", "").strip()[:80]
     kind = request.args.get("type", "all")
     sql = """SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
@@ -582,7 +606,8 @@ def transactions():
     sql += " ORDER BY t.id DESC LIMIT 200"
     with db_session() as db:
         rows = db.execute(sql, params).fetchall()
-    return render_template("transactions.html", transactions=rows, search=search, kind=kind)
+        savings = db.execute("SELECT COALESCE((SELECT balance_cents FROM savings_accounts WHERE user_id=?),0) + COALESCE((SELECT SUM(saved_cents) FROM savings_goals WHERE user_id=?),0)", (g.user["id"],g.user["id"])).fetchone()[0]
+    return render_template("transactions.html", transactions=rows, search=search, kind=kind, current_balance=g.user["balance_cents"], savings_balance=savings)
 
 
 
