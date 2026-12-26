@@ -14,10 +14,10 @@
   </div>
   <aside class="dashboard-actions-panel"><div class="form-kicker">YOUR ACCOUNT</div><h2>Quick actions</h2>
     <div class="dashboard-actions-grid">
-      <a class="dashboard-action" href="{{ url_for('transfer') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><span><b>Make a transfer</b><small>Send money</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
-      <a class="dashboard-action" href="{{ url_for('virtual_card') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span><b>Virtual card</b><small>Manage card</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
-      <a class="dashboard-action" href="{{ url_for('transactions') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Transactions</b><small>View activity</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
-      <a class="dashboard-action" href="{{ url_for('profile') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span><b>My profile</b><small>Personal details</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+      <a class="dashboard-action" href="{{ url_for('transfer') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a3 3 0 0 1 3 3v1"/><path d="m16 7 3 3-3 3"/><path d="M20 17H7a3 3 0 0 1-3-3v-1"/><path d="m8 17-3-3 3-3"/></svg></span><span><b>Make a transfer</b><small>Send money</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+      <a class="dashboard-action" href="{{ url_for('virtual_card') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="4.5" width="18.4" height="15" rx="2.4"/><path d="M3 9.5h18M6.5 15h4"/><path d="M16.5 14.5h1"/></svg></span><span><b>Virtual card</b><small>Manage card</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+      <a class="dashboard-action" href="{{ url_for('transactions') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.8h9l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20z"/><path d="M14 4v5h5M8.5 13h7M8.5 16.5h7"/></svg></span><span><b>Transactions</b><small>View activity</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+      <a class="dashboard-action" href="{{ url_for('profile') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M18.2 5.2a3.2 3.2 0 0 1 0 5.6"/></svg></span><span><b>My profile</b><small>Personal details</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
     </div>
   </aside>
 </section>
@@ -25,8 +25,8 @@
 <section class="dashboard-insights">
   <div class="section-heading"><div><div class="form-kicker">MONTHLY OVERVIEW</div><h2>{{ month_label }}</h2></div><span class="insight-caption">Based on completed NEXORA transfers</span></div>
   <div class="insight-grid">
-    <article class="insight-card"><span class="insight-icon received"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></span><div><small>Total received</small><strong>{{ month_summary.received_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
-    <article class="insight-card"><span class="insight-icon sent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></span><div><small>Total sent</small><strong>{{ month_summary.sent_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
+    <article class="insight-card"><span class="insight-icon received"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-4-4 4 4 4-4"/></svg></span><div><small>Total received</small><strong>{{ month_summary.received_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
+    <article class="insight-card"><span class="insight-icon sent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/></svg></span><div><small>Total sent</small><strong>{{ month_summary.sent_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
     <article class="insight-card"><span class="insight-icon count"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Transfers made</small><strong>{{ month_summary.transaction_count }}</strong><span class="insight-foot">This month</span></div></article>
   </div>
 </section>
@@ -40,7 +40,7 @@
     <a class="detail-card-link" href="{{ url_for('profile') }}">View personal details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6"/></svg></a>
   </article>
   <article class="dashboard-detail-card security-detail-card">
-    <div class="detail-card-heading"><span class="detail-heading-icon security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><div><b>Account security</b><small>Keep your access protected</small></div></div>
+    <div class="detail-card-heading"><span class="detail-heading-icon security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.9 8.2-7 10-4.1-1.8-7-5.3-7-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/><path d="M9 6.8h6"/></svg></span><div><b>Account security</b><small>Keep your access protected</small></div></div>
     <div class="security-status-line"><span class="security-status-dot"></span><div><strong>Password-protected access</strong><small>Your account requires your sign-in credentials.</small></div></div>
     <p class="security-tip">For added safety, use a unique password and sign out when using a shared device.</p>
     <a class="detail-card-link" href="{{ url_for('profile') }}">Review your profile <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6"/></svg></a>
