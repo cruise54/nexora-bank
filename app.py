@@ -688,10 +688,10 @@ def process_due_schedules(user_id):
 @app.route("/features", methods=["GET", "POST"])
 @login_required
 def features():
-    process_due_schedules(g.user["id"])
+    uid = g.user["id"]
+    process_due_schedules(uid)
     if request.method == "POST":
         action = request.form.get("action", "")
-        uid = g.user["id"]
         if action in ("add_funds", "withdraw", "bill_pay"):
             amount = parse_amount(request.form.get("amount", ""))
             if amount is None:
