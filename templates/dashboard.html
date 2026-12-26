@@ -30,6 +30,7 @@
       <a class="dashboard-action" href="{{ url_for('profile') }}"><span class="dashboard-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M18.2 5.2a3.2 3.2 0 0 1 0 5.6"/></svg></span><span><b>My profile</b><small>Personal details</small></span><span class="dashboard-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
     </div>
   </aside>
+  <div class="dashboard-service-link"><a class="detail-card-link" href="{{ url_for('features') }}">Explore all account services, savings goals and support →</a> <a class="detail-card-link" href="{{ url_for('notifications') }}">View notifications →</a> <a class="detail-card-link" href="{{ url_for('statements') }}">Download statement →</a></div>
 </section>
 <section class="dashboard-account-strip"><div><span>ACCOUNT HOLDER</span><strong>{{ g.user.full_name }}</strong></div><div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div></section>
 <section class="dashboard-insights">
