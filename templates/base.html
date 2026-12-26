@@ -17,6 +17,7 @@
       {% if g.user %}
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('virtual_card') }}">Virtual card</a>
         <a href="{{ url_for('transfer') }}">Transfer</a>
         <a href="{{ url_for('transactions') }}">Activity</a>
         <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit">Log out</button></form>
