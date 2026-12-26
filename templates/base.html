@@ -66,5 +66,26 @@
     })();
   </script>
 
+  <script>
+    document.querySelectorAll('input[type="password"]').forEach(function(input){
+      const wrapper=document.createElement('span');
+      wrapper.className='password-field';
+      input.parentNode.insertBefore(wrapper,input);
+      wrapper.appendChild(input);
+      const toggle=document.createElement('button');
+      toggle.type='button';
+      toggle.className='password-toggle';
+      toggle.textContent='Show';
+      toggle.setAttribute('aria-label','Show password');
+      toggle.addEventListener('click',function(){
+        const reveal=input.type==='password';
+        input.type=reveal?'text':'password';
+        toggle.textContent=reveal?'Hide':'Show';
+        toggle.setAttribute('aria-label',reveal?'Hide password':'Show password');
+      });
+      wrapper.appendChild(toggle);
+    });
+  </script>
+
 </body>
 </html>
