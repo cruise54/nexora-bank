@@ -194,3 +194,46 @@ button,a{-webkit-tap-highlight-color:transparent}
  .mint-account-card{width:94%}
  .activity-amount{font-size:9px}
 }
+
+
+/* Animated account phone and security feature */
+.phone-showcase{isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#e2eaff 0%,#f2f5fc 58%,#f7f9fd 100%);min-height:350px}
+.phone-halo{position:absolute;width:270px;height:270px;border:1px solid #cbd8f1;border-radius:50%;animation:nx-ring-breathe 5s ease-in-out infinite}
+.phone-device{position:relative;z-index:2;width:190px;height:310px;padding:8px;border:5px solid #182947;border-radius:29px;background:#182947;box-shadow:0 24px 50px #142b5140;transform:rotate(-5deg);animation:nx-phone-float 5.5s ease-in-out infinite}
+.phone-device:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff35;border-radius:23px;pointer-events:none}
+.phone-speaker{position:absolute;z-index:4;top:8px;left:50%;width:48px;height:9px;border-radius:8px;background:#182947;transform:translateX(-50%)}
+.phone-screen{height:100%;overflow:hidden;border-radius:19px;background:#fff;padding:17px 11px 10px;color:#17233b}
+.phone-status{display:flex;justify-content:space-between;font-size:6px;font-weight:800;color:#526078;margin-bottom:14px}
+.phone-welcome{font-size:8px;color:#8490a4}.phone-name{font:800 11px Manrope;color:#142442;margin:3px 0 13px}
+.phone-balance-label{font-size:6px;letter-spacing:1px;color:#8b96a8}
+.phone-balance{font:800 23px Manrope;letter-spacing:-.8px;color:#142442;margin:5px 0}
+.phone-balance span{font-size:11px;color:#7d899c}
+.phone-account{font-size:6px;color:#8591a4;letter-spacing:.4px}
+.phone-quick-actions{display:flex;justify-content:space-between;margin:15px 0 13px;padding:9px 7px;border-radius:9px;background:#f2f5fb}
+.phone-quick-actions>span{display:grid;justify-items:center;gap:3px;color:#315ee8;font-size:12px}
+.phone-quick-actions small{font-size:6px;color:#67748a}
+.phone-recent-title{font:800 8px Manrope;margin-bottom:7px}
+.phone-transaction{display:flex;align-items:center;gap:5px;padding:7px 0;border-top:1px solid #edf0f5}
+.phone-transaction i{width:19px;height:19px;display:grid;place-items:center;border-radius:6px;background:#eaf7f1;color:#16835b;font-size:9px;font-style:normal}
+.phone-transaction span{flex:1;min-width:0}
+.phone-transaction b,.phone-transaction small{display:block;white-space:nowrap}
+.phone-transaction b{font-size:6px}.phone-transaction small{font-size:5px;color:#8994a6;margin-top:3px}
+.phone-transaction strong{font-size:6px;color:#16835b}
+.phone-notification{position:absolute;z-index:3;right:2%;bottom:42px;display:flex;align-items:center;gap:9px;padding:11px 13px;background:#fff;border:1px solid #edf0f5;border-radius:11px;box-shadow:0 14px 32px #17274720;animation:nx-phone-toast 5.5s ease-in-out infinite}
+.phone-notification>span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#eaf7f1;color:#16835b;font-size:13px;font-weight:800}
+.phone-notification b,.phone-notification small{display:block}.phone-notification b{font-size:9px;color:#17233b}.phone-notification small{font-size:7px;color:#8792a5;margin-top:3px}
+.phone-showcase .service-art-pill{z-index:4;left:20px;bottom:18px;font-size:7px;padding:9px 12px}
+@keyframes nx-phone-float{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-11px)}}
+@keyframes nx-phone-toast{0%,12%,100%{opacity:0;transform:translate(12px,8px)}22%,78%{opacity:1;transform:translate(0,0)}90%{opacity:0;transform:translate(8px,-5px)}}
+.mint-security-band{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:25px;margin-top:8px;margin-bottom:55px;padding-top:27px;padding-bottom:27px;border:1px solid #e8edf6;border-radius:16px;background:linear-gradient(110deg,#fff,#f1f5ff)}
+.security-emblem{position:relative;width:74px;height:74px;display:grid;place-items:center;border-radius:23px;background:linear-gradient(145deg,#152644,#315ee8);box-shadow:0 13px 28px #315ee82b;animation:nx-shield-pulse 4s ease-in-out infinite}
+.security-emblem span{font-size:30px;color:#fff;font-weight:700}.security-emblem i{position:absolute;inset:-8px;border:1px solid #cbd8f1;border-radius:27px;animation:nx-ring-breathe 4s ease-in-out infinite}
+.security-copy h2{font:800 21px/1.2 Manrope;color:var(--navy);margin:8px 0}
+.security-copy h2 em{font-style:normal;color:var(--blue)}
+.security-copy p{max-width:490px;margin:0;color:#778197;font-size:11px;line-height:1.8}
+.security-points{display:grid;gap:11px;min-width:185px;font-size:9px;color:#536078}
+.security-points b{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:6px;border-radius:50%;background:#eaf7f1;color:#16835b}
+@keyframes nx-shield-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:760px){.phone-showcase{min-height:300px;height:300px}.phone-device{transform:scale(.9) rotate(-5deg);animation:nx-phone-float-mobile 5.5s ease-in-out infinite}.phone-notification{right:-3px;bottom:30px;padding:9px 10px}.phone-showcase .service-art-pill{left:8px;bottom:10px}.mint-security-band{grid-template-columns:62px 1fr;gap:14px;margin:0 18px 38px;padding:19px 16px}.security-emblem{width:55px;height:55px;border-radius:17px}.security-emblem span{font-size:24px}.security-emblem i{border-radius:21px}.security-copy h2{font-size:17px}.security-points{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px;font-size:8px;padding-top:4px}}
+@keyframes nx-phone-float-mobile{0%,100%{transform:scale(.9) rotate(-5deg) translateY(0)}50%{transform:scale(.9) rotate(-2deg) translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.phone-device,.phone-halo,.phone-notification,.security-emblem,.security-emblem i{animation:none!important}}
