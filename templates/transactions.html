@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Activity · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transactions.</h1><p class="muted">Your latest 100 demo account movements.</p></div><a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a></section>
+<section class="activity-section standalone">{% if transactions %}<div class="activity-list">{% for tx in transactions %}{% set incoming = tx.receiver_id == g.user.id %}<div class="activity-row"><div class="activity-icon {{ 'incoming' if incoming else 'outgoing' }}">{{ '↓' if incoming else '↑' }}</div><div class="activity-main"><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else ('Welcome demo credit' if incoming else 'Sent to ' ~ tx.receiver_name) }}</b><small>{{ tx.description }} · {{ tx.created_at[:16].replace('T',' ') }} UTC<br>Ref: {{ tx.reference }}</small></div><div class="activity-amount {{ 'positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</div></div>{% endfor %}</div>{% else %}<div class="empty-state">No transactions yet.</div>{% endif %}</section>
+{% endblock %}
