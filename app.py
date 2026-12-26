@@ -173,10 +173,7 @@ def register():
                         (name, email, generate_password_hash(password), account, 0, utc_now()),
                     )
                     user_id = cur.lastrowid
-                    db.execute(
-                        "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(NULL,?,?,?,?,?)",
-                        (user_id, 100000, "WELCOME-" + secrets.token_hex(6).upper(), "NEXORA demo welcome credit", utc_now()),
-                    )
+
                 session.clear()
                 session["user_id"] = user_id
                 flash("Your NEXORA account has been opened successfully.", "success")
