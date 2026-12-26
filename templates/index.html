@@ -1,29 +1,92 @@
 {% extends "base.html" %}
-{% block title %}NEXORA BANK — Banking, made clear{% endblock %}
+{% block title %}NEXORA BANK — A clearer way to bank{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy">
-    <div class="eyebrow"><span class="live-dot"></span> THE NEXORA EXPERIENCE</div>
-    <h1>Banking that feels<br><em>refreshingly simple.</em></h1>
-    <p class="hero-lead">A modern USD banking experience. Open an account, view your balance, and make transfers between NEXORA accounts.</p>
-    <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Get started <span>↗</span></a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div>
-    <div class="trust-row"><span>✦ USD accounts</span><span>✦ Instant internal transfers</span><span>✦ Activity history</span></div>
+<section class="mint-hero">
+  <div class="mint-hero-copy">
+    <div class="eyebrow"><span class="live-dot"></span> A BETTER BANKING EXPERIENCE</div>
+    <h1>A clearer way<br>to manage <em>your money.</em></h1>
+    <p class="hero-lead">Meet NEXORA. A thoughtfully designed USD account experience that brings your balance, transfers, and account activity together in one place.</p>
+    <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Open an account <span>↗</span></a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div>
+    <div class="trust-row"><span>✦ USD accounts</span><span>✦ Simple transfers</span><span>✦ Clear activity</span></div>
   </div>
-  <div class="hero-art">
-    <div class="glow"></div>
-    <div class="bank-card">
-      <div class="card-top"><span class="card-logo"><b>N</b> NEXORA</span><span class="chip">▦</span></div>
-      <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div>
-      <div class="card-bottom"><span>ACCOUNT HOLDER<br><b>YOUR NAME</b></span><span class="card-currency">USD</span></div>
+  <div class="mint-hero-visual">
+    <div class="mint-visual-backdrop"></div>
+    <div class="mint-account-card">
+      <div class="mint-card-top"><span class="mint-card-brand"><b>N</b> NEXORA</span><span class="mint-card-tag">ACCOUNT OVERVIEW</span></div>
+      <div class="mint-card-label">YOUR AVAILABLE BALANCE</div>
+      <div class="mint-card-balance">$ 8,<span>450</span><small>.00</small></div>
+      <div class="mint-card-bottom"><span>USD ACCOUNT</span><span>•••• 2048</span></div>
     </div>
-    <div class="floating-note"><span class="note-icon">↗</span><span><b>Instant transfers</b><small>Within NEXORA</small></span><strong>FAST</strong></div>
-    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="mint-activity-float"><span class="mint-activity-icon">↗</span><span><b>Transfer complete</b><small>Internal account transfer</small></span><strong>+$250.00</strong></div>
+    <div class="mint-orb mint-orb-one"></div><div class="mint-orb mint-orb-two"></div>
   </div>
-</section>
-<section class="feature-strip">
-  <div><span class="feature-icon">◎</span><b>One clear balance</b><small>Your account balance at a glance.</small></div>
-  <div><span class="feature-icon">⇄</span><b>Easy transfers</b><small>Send USD to another NEXORA account.</small></div>
-  <div><span class="feature-icon">◷</span><b>Full activity</b><small>Keep track of your account activity.</small></div>
 </section>
 
+<section class="mint-intro section-shell" id="about">
+  <div class="mint-section-kicker">WELCOME TO NEXORA</div>
+  <h2>Everything you need.<br><em>Nothing you don't.</em></h2>
+  <p>Banking should feel straightforward. NEXORA brings the essentials into a clean, easy-to-use account experience, so you can focus on what matters.</p>
+</section>
+
+<section class="mint-services section-shell" id="features">
+  <div class="mint-service-visual">
+    <div class="mint-service-art">
+      <div class="service-art-ring"></div><div class="service-art-mark">N</div>
+      <div class="service-art-pill">YOUR MONEY, IN VIEW</div>
+      <div class="service-art-line"></div>
+    </div>
+  </div>
+  <div class="mint-service-copy">
+    <div class="mint-section-kicker">ACCOUNT OVERVIEW</div>
+    <h2>Know where you<br><em>stand, instantly.</em></h2>
+    <p>See your USD balance and account details in one simple dashboard. Your important information is easy to find whenever you need it.</p>
+    <ul class="mint-check-list"><li>Clear account balance</li><li>Personal account number</li><li>Simple account dashboard</li></ul>
+    <a class="mint-text-link" href="{{ url_for('register') }}">Explore your NEXORA account <span>↗</span></a>
+  </div>
+</section>
+
+<section class="mint-services mint-services-reverse section-shell">
+  <div class="mint-service-copy">
+    <div class="mint-section-kicker">TRANSFERS &amp; ACTIVITY</div>
+    <h2>Move through your<br><em>day with ease.</em></h2>
+    <p>Send USD between NEXORA accounts and keep an eye on every transaction with a clear activity history.</p>
+    <ul class="mint-check-list"><li>Transfers between NEXORA accounts</li><li>Transaction records in one place</li><li>Easy-to-follow activity details</li></ul>
+    <a class="mint-text-link" href="{{ url_for('register') }}">Get started with NEXORA <span>↗</span></a>
+  </div>
+  <div class="mint-service-visual">
+    <div class="mint-transfer-art">
+      <div class="transfer-person"><span>JD</span><b>Jordan Davis</b><small>NEXORA ACCOUNT</small></div>
+      <div class="transfer-arrow">↗</div>
+      <div class="transfer-person transfer-person-alt"><span>AM</span><b>Alex Morgan</b><small>NEXORA ACCOUNT</small></div>
+      <div class="transfer-amount">$250.00 <small>USD TRANSFER</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="mint-benefits">
+  <div class="section-shell">
+    <div class="mint-section-kicker">THE NEXORA DIFFERENCE</div>
+    <h2>Made for a more<br><em>effortless experience.</em></h2>
+    <div class="mint-benefit-grid">
+      <article><span>◎</span><h3>Clarity first</h3><p>A clean dashboard keeps your account information easy to understand.</p></article>
+      <article><span>⇄</span><h3>Simple transfers</h3><p>Move funds between NEXORA accounts with a straightforward process.</p></article>
+      <article><span>◷</span><h3>Activity at a glance</h3><p>Review your transaction history whenever you want.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="mint-industries section-shell">
+  <div class="mint-section-kicker">A FRESH PERSPECTIVE</div>
+  <h2>Less complexity.<br><em>More control.</em></h2>
+  <p class="mint-industries-lead">From opening your account to reviewing a transfer, the essentials are designed to feel clear and familiar.</p>
+  <div class="mint-value-grid">
+    <div><b>01</b><span>Open your account</span><small>A simple sign-up to get started.</small></div>
+    <div><b>02</b><span>View your balance</span><small>Your account overview, all in one place.</small></div>
+    <div><b>03</b><span>Stay up to date</span><small>Follow transfers and account activity.</small></div>
+  </div>
+</section>
+
+<section class="mint-cta">
+  <div class="section-shell mint-cta-inner"><div><div class="mint-section-kicker">YOUR NEXT STEP</div><h2>Ready for a clearer<br><em>banking experience?</em></h2><p>Open your NEXORA account and get started.</p></div><a class="button primary" href="{{ url_for('register') }}">Open an account <span>↗</span></a></div>
+</section>
 {% endblock %}
