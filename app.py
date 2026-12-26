@@ -173,7 +173,7 @@ def register():
         name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
         phone_raw = request.form.get("phone_number", "").strip()
-        phone = re.sub(r"[\\s().-]", "", phone_raw)
+        phone = re.sub(r"[\s().-]", "", phone_raw)
         country = request.form.get("country", "").strip()
         date_of_birth = request.form.get("date_of_birth", "").strip()
         address_line = request.form.get("address_line", "").strip()
@@ -185,9 +185,9 @@ def register():
         error = None
         if len(name) < 2 or len(name) > 80:
             error = "Enter your full name (2–80 characters)."
-        elif not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email) or len(email) > 150:
+        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 150:
             error = "Enter a valid email address."
-        elif not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+        elif not re.fullmatch(r"\+?[0-9]{7,15}", phone):
             error = "Enter a valid mobile number with country code."
         elif not country or len(country) > 80:
             error = "Enter your country of residence."
