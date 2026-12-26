@@ -827,3 +827,53 @@ button,a{-webkit-tap-highlight-color:transparent}
  .dashboard-recent .section-heading h2{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-actions-grid .dashboard-action{transition:none!important}}
+
+
+/* Refined welcome panel — warm, engaging account introduction */
+.dashboard-welcome{
+  position:relative;isolation:isolate;overflow:hidden;
+  max-width:1080px;min-height:142px;margin:34px auto 22px;padding:25px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border:1px solid #e1e9fb;border-radius:17px;
+  background:linear-gradient(112deg,#fff 0%,#f7f9ff 58%,#edf3ff 100%);
+  box-shadow:0 9px 26px #1a376b0b;
+}
+.dashboard-welcome .welcome-copy{position:relative;z-index:2;min-width:0}
+.welcome-kicker{display:flex;align-items:center;gap:8px;font-size:8px;font-weight:800;letter-spacing:2px;color:#5873b7}
+.welcome-sparkle{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#e8efff;color:#315ee8;font-size:12px}
+.welcome-kicker-line{width:29px;height:1px;background:#cbd7f2}
+.dashboard-welcome h1{font:700 clamp(26px,3vw,34px)/1.16 Manrope,sans-serif;letter-spacing:-1.1px;color:#142342;margin:10px 0 7px}
+.dashboard-welcome h1>span:first-child{color:#315ee8}
+.welcome-period{color:#315ee8}
+.dashboard-welcome .muted{max-width:470px;margin:0;font-size:11px;line-height:1.65;color:#75829a}
+.dashboard-welcome .dashboard-date{
+  position:relative;z-index:2;display:flex;align-items:center;gap:10px;
+  min-width:145px;padding:10px 13px;border:1px solid #dceee5;border-radius:12px;
+  background:#ffffffd9;color:#197b57;box-shadow:0 4px 12px #153d2a08
+}
+.welcome-status-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#e8f7ef;color:#16845b}
+.welcome-status-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-welcome .dashboard-date b,.dashboard-welcome .dashboard-date small{display:block}
+.dashboard-welcome .dashboard-date b{font-size:9px;font-weight:800;color:#18734f}
+.dashboard-welcome .dashboard-date small{margin-top:3px;font-size:8px;color:#7b9b8b}
+.welcome-live-dot{width:7px;height:7px;margin-left:auto;border-radius:50%;background:#21aa70;box-shadow:0 0 0 4px #21aa7019}
+.welcome-decoration{position:absolute;z-index:0;pointer-events:none;border:1px solid #315ee810;border-radius:50%}
+.welcome-decoration-one{width:210px;height:210px;right:70px;top:-145px;box-shadow:0 0 0 22px #315ee806,0 0 0 48px #315ee805}
+.welcome-decoration-two{width:105px;height:105px;right:5px;bottom:-75px;background:#315ee805}
+@media(max-width:680px){
+ .dashboard-welcome{min-height:0;margin:22px 16px 15px;padding:18px 17px;align-items:flex-start;gap:13px;border-radius:14px}
+ .dashboard-welcome .welcome-copy{width:100%}
+ .welcome-kicker{font-size:7px;letter-spacing:1.6px}
+ .dashboard-welcome h1{font-size:24px;line-height:1.2;margin:9px 0 6px}
+ .dashboard-welcome .muted{font-size:10px;line-height:1.55;max-width:290px}
+ .dashboard-welcome .dashboard-date{min-width:0;padding:7px 9px;gap:7px;border-radius:10px;align-self:flex-start}
+ .welcome-status-icon{width:24px;height:24px}
+ .dashboard-welcome .dashboard-date b{font-size:8px}
+ .dashboard-welcome .dashboard-date small{font-size:7px}
+ .welcome-live-dot{width:6px;height:6px}
+}
+@media(max-width:380px){
+ .dashboard-welcome{margin-left:12px;margin-right:12px;padding:16px 14px}
+ .dashboard-welcome h1{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.welcome-live-dot{box-shadow:none}}
