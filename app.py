@@ -259,6 +259,7 @@ def logout():
 @app.get("/dashboard")
 @login_required
 def dashboard():
+    month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
     with db_session() as db:
         rows = db.execute("""
             SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
@@ -269,7 +270,26 @@ def dashboard():
             WHERE t.sender_id = ? OR t.receiver_id = ?
             ORDER BY t.id DESC LIMIT 8
         """, (g.user["id"], g.user["id"])).fetchall()
-    return render_template("dashboard.html", transactions=rows)
+        summary = db.execute("""
+            SELECT
+                COALESCE(SUM(CASE WHEN receiver_id = ? THEN amount_cents ELSE 0 END), 0) AS received_cents,
+                COALESCE(SUM(CASE WHEN sender_id = ? THEN amount_cents ELSE 0 END), 0) AS sent_cents,
+                COUNT(*) AS transaction_count
+            FROM transactions
+            WHERE (sender_id = ? OR receiver_id = ?) AND created_at >= ?
+        """, (g.user["id"], g.user["id"], g.user["id"], g.user["id"], month_start)).fetchone()
+        lifetime = db.execute("""
+            SELECT COUNT(*) AS transaction_count
+            FROM transactions
+            WHERE sender_id = ? OR receiver_id = ?
+        """, (g.user["id"], g.user["id"])).fetchone()
+    return render_template(
+        "dashboard.html",
+        transactions=rows,
+        month_summary=summary,
+        lifetime_transaction_count=lifetime["transaction_count"],
+        month_label=datetime.now(timezone.utc).strftime("%B %Y"),
+    )
 
 
 @app.get("/profile")
