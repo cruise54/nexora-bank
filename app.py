@@ -272,6 +272,12 @@ def dashboard():
     return render_template("dashboard.html", transactions=rows)
 
 
+@app.get("/profile")
+@login_required
+def profile():
+    return render_template("profile.html")
+
+
 @app.route("/transfer", methods=["GET", "POST"])
 @login_required
 def transfer():
