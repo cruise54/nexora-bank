@@ -63,3 +63,36 @@
 .dashboard-empty p{font-size:10px;color:#8c96a7;margin:6px 0 0}
 @media(max-width:900px){.dashboard-main-grid,.dashboard-account-strip{margin-left:24px;margin-right:24px}}
 @media(max-width:680px){.dashboard-welcome{margin:32px auto 20px;padding:0 18px;align-items:flex-start;flex-direction:column;gap:13px}.dashboard-welcome h1{font-size:28px}.dashboard-main-grid{grid-template-columns:1fr;margin:0 18px;gap:12px}.account-balance-panel{min-height:200px;padding:23px}.dashboard-actions-panel{padding:20px}.dashboard-account-strip{margin:12px 18px 0;padding:15px;grid-template-columns:1fr 1fr;gap:14px}.dashboard-account-strip>div:first-child{grid-column:1/-1}.dashboard-recent{margin:22px 18px 28px;padding:20px 16px}}
+
+
+/* Smooth, lightweight motion inspired by modern Mint Mobile-style storytelling */
+@keyframes nx-fade-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nx-card-float{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-5deg) translateY(-10px)}}
+@keyframes nx-note-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes nx-orbit-turn{from{transform:rotate(-25deg)}to{transform:rotate(335deg)}}
+@keyframes nx-soft-pulse{0%,100%{box-shadow:0 0 0 0 #24b47e22}50%{box-shadow:0 0 0 7px #24b47e00}}
+html{scroll-behavior:smooth}
+.topbar{animation:nx-fade-up .55s ease both}
+.mint-hero-copy{animation:nx-fade-up .75s .08s ease both}
+.mint-hero-visual{animation:nx-fade-up .85s .18s ease both}
+.mint-account-card{animation:nx-card-float 6s ease-in-out infinite}
+.mint-activity-float{animation:nx-note-float 4.5s ease-in-out infinite}
+.mint-orb-one{animation:nx-orbit-turn 42s linear infinite}
+.mint-orb-two{animation:nx-orbit-turn 55s linear infinite reverse}
+.live-dot{animation:nx-soft-pulse 2.4s ease-in-out infinite}
+.motion-ready .motion-reveal{opacity:0;transform:translateY(25px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.motion-ready .motion-reveal.is-visible{opacity:1;transform:translateY(0)}
+.motion-ready .motion-reveal[data-motion-delay="1"]{transition-delay:.12s}
+.motion-ready .motion-reveal[data-motion-delay="2"]{transition-delay:.22s}
+.motion-ready .motion-reveal[data-motion-delay="3"]{transition-delay:.32s}
+.mint-benefit-grid article,.mint-value-grid>div,.dashboard-actions-panel,.account-balance-panel,.dashboard-account-strip,.activity-section,.auth-card,.transfer-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.mint-benefit-grid article:hover,.mint-value-grid>div:hover{transform:translateY(-5px);box-shadow:0 16px 35px #14234110;border-color:#dce4f5}
+.button,.nav-cta,.copy-button,.dashboard-action,.quick-link{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.button:hover,.nav-cta:hover{transform:translateY(-2px)}
+.dashboard-action:hover,.quick-link:hover{transform:translateX(3px)}
+.copy-button:hover{box-shadow:0 5px 14px #101c3520}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .motion-ready .motion-reveal{opacity:1;transform:none}
+}
