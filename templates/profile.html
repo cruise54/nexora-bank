@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My profile · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="dashboard-welcome">
+  <div><div class="eyebrow">CUSTOMER PROFILE</div><h1>My profile</h1><p class="muted">Review the personal details linked to your NEXORA account.</p></div>
+  <a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a>
+</section>
+<section class="profile-layout">
+  <div class="profile-card">
+    <div class="profile-avatar">{{ g.user.full_name[:1]|upper }}</div>
+    <h2>{{ g.user.full_name }}</h2>
+    <p>{{ g.user.email }}</p>
+    <span class="profile-status"><i></i> Account active</span>
+    <div class="profile-divider"></div>
+    <div class="profile-details">
+      <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
+      <div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div>
+      <div><span>MOBILE NUMBER</span><strong>{{ g.user.phone_number or "Not provided" }}</strong></div>
+      <div><span>DATE OF BIRTH</span><strong>{{ g.user.date_of_birth or "Not provided" }}</strong></div>
+      <div><span>RESIDENTIAL ADDRESS</span><strong>{{ g.user.address_line or "Not provided" }}</strong></div>
+      <div><span>CITY / REGION</span><strong>{{ [g.user.city, g.user.state_region]|select|join(", ") or "Not provided" }}</strong></div>
+      <div><span>POSTAL CODE</span><strong>{{ g.user.postal_code or "Not provided" }}</strong></div>
+      <div><span>COUNTRY</span><strong>{{ g.user.country or "Not provided" }}</strong></div>
+    </div>
+    <form method="post" action="{{ url_for('logout') }}" class="profile-logout"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button logout-button" type="submit">Log out of NEXORA</button></form>
+  </div>
+</section>
+{% endblock %}
