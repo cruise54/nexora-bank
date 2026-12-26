@@ -1,6 +1,7 @@
 import os
 import re
 import secrets
+import base64
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
@@ -56,6 +57,11 @@ def init_db():
                 city TEXT,
                 state_region TEXT,
                 postal_code TEXT,
+                profile_image TEXT,
+                occupation TEXT,
+                company TEXT,
+                website TEXT,
+                bio TEXT,
                 password_hash TEXT NOT NULL,
                 account_number TEXT NOT NULL UNIQUE,
                 balance_cents INTEGER NOT NULL DEFAULT 0,
@@ -80,9 +86,24 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
         if "country" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN country TEXT")
-        for column in ("date_of_birth", "address_line", "city", "state_region", "postal_code"):
+        for column in ("date_of_birth", "address_line", "city", "state_region", "postal_code",
+                       "profile_image", "occupation", "company", "website", "bio"):
             if column not in user_columns:
                 db.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS virtual_cards (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL UNIQUE,
+                card_number TEXT NOT NULL UNIQUE,
+                expiry_month TEXT NOT NULL,
+                expiry_year TEXT NOT NULL,
+                cvv TEXT NOT NULL,
+                spending_limit_cents INTEGER NOT NULL DEFAULT 500000,
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
 
 
 def utc_now():
@@ -292,10 +313,98 @@ def dashboard():
     )
 
 
-@app.get("/profile")
+@app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    if request.method == "POST":
+        name = request.form.get("full_name", "").strip()
+        phone_raw = request.form.get("phone_number", "").strip()
+        phone = re.sub(r"[\\s().-]", "", phone_raw)
+        country = request.form.get("country", "").strip()
+        address = request.form.get("address_line", "").strip()
+        city = request.form.get("city", "").strip()
+        region = request.form.get("state_region", "").strip()
+        postal = request.form.get("postal_code", "").strip()
+        occupation = request.form.get("occupation", "").strip()
+        company = request.form.get("company", "").strip()
+        website = request.form.get("website", "").strip()
+        bio = request.form.get("bio", "").strip()
+        image_data = g.user["profile_image"]
+        upload = request.files.get("profile_picture")
+        error = None
+        if len(name) < 2 or len(name) > 80:
+            error = "Enter your full name (2–80 characters)."
+        elif phone and not re.fullmatch(r"\\+?[0-9]{7,15}", phone):
+            error = "Enter a valid mobile number with country code."
+        elif len(country) > 80 or len(address) > 150 or len(city) > 80 or len(region) > 80 or len(postal) > 20:
+            error = "One or more profile fields are too long."
+        elif len(occupation) > 80 or len(company) > 100 or len(website) > 200 or len(bio) > 300:
+            error = "Occupation, company, website or bio is too long."
+        elif website and not re.fullmatch(r"https?://[^\\s]+", website):
+            error = "Enter a website beginning with https:// or http://."
+        if not error and upload and upload.filename:
+            raw = upload.read(1_000_001)
+            signatures = ((b"\\xff\\xd8\\xff", "image/jpeg"), (b"\\x89PNG\\r\\n\\x1a\\n", "image/png"),
+                          (b"GIF87a", "image/gif"), (b"GIF89a", "image/gif"), (b"RIFF", "image/webp"))
+            mime = None
+            for signature, kind in signatures:
+                if raw.startswith(signature) and (kind != "image/webp" or raw[8:12] == b"WEBP"):
+                    mime = kind
+                    break
+            if len(raw) > 1_000_000:
+                error = "Your profile picture must be smaller than 1 MB."
+            elif mime is None:
+                error = "Upload a valid JPG, PNG, GIF or WEBP image."
+            else:
+                image_data = "data:" + mime + ";base64," + base64.b64encode(raw).decode("ascii")
+        if error:
+            flash(error, "error")
+        else:
+            with db_session() as db:
+                db.execute("""
+                    UPDATE users SET full_name=?, phone_number=?, country=?, address_line=?,
+                    city=?, state_region=?, postal_code=?, profile_image=?, occupation=?,
+                    company=?, website=?, bio=? WHERE id=?
+                """, (name, phone, country, address, city, region, postal, image_data,
+                      occupation, company, website, bio, g.user["id"]))
+            flash("Your profile has been updated.", "success")
+            return redirect(url_for("profile"))
     return render_template("profile.html")
+
+
+@app.route("/virtual-card", methods=["GET", "POST"])
+@login_required
+def virtual_card():
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        with db_session() as db:
+            card = db.execute("SELECT * FROM virtual_cards WHERE user_id=?", (g.user["id"],)).fetchone()
+            if action == "create" and card is None:
+                number = "4" + "".join(secrets.choice("0123456789") for _ in range(15))
+                expiry = date.today().replace(day=1)
+                expiry_year = expiry.year + 3
+                expiry_month = f"{expiry.month:02d}"
+                cvv = "".join(secrets.choice("0123456789") for _ in range(3))
+                db.execute("""
+                    INSERT INTO virtual_cards(user_id,card_number,expiry_month,expiry_year,cvv,created_at)
+                    VALUES(?,?,?,?,?,?)
+                """, (g.user["id"], number, expiry_month, str(expiry_year)[-2:], cvv, utc_now()))
+                flash("Your simulated virtual card has been created.", "success")
+            elif card and action == "toggle":
+                next_status = "frozen" if card["status"] == "active" else "active"
+                db.execute("UPDATE virtual_cards SET status=? WHERE user_id=?", (next_status, g.user["id"]))
+                flash("Your simulated card is now " + next_status + ".", "success")
+            elif card and action == "limit":
+                limit = parse_amount(request.form.get("spending_limit", ""))
+                if limit is None or limit > 100000000:
+                    flash("Enter a valid spending limit up to $1,000,000.", "error")
+                else:
+                    db.execute("UPDATE virtual_cards SET spending_limit_cents=? WHERE user_id=?", (limit, g.user["id"]))
+                    flash("Your card spending limit has been updated.", "success")
+        return redirect(url_for("virtual_card"))
+    with db_session() as db:
+        card = db.execute("SELECT * FROM virtual_cards WHERE user_id=?", (g.user["id"],)).fetchone()
+    return render_template("virtual_card.html", card=card)
 
 
 @app.route("/transfer", methods=["GET", "POST"])
