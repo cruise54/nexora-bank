@@ -199,22 +199,22 @@ def init_db():
             "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (additional_history_key,)
         ).fetchone():
             additional_history = [
-                ("2026-12-02T09:15:00+00:00", "Incoming transfer - Personal funds received", "current", "in", 12500000),
-                ("2026-12-03T14:42:00+00:00", "Outgoing transfer - Personal payment", "current", "out", 2850000),
-                ("2026-12-05T11:20:00+00:00", "Incoming wire transfer - Funds received", "current", "in", 45000000),
-                ("2026-12-06T16:05:00+00:00", "Utility payment - Monthly services", "current", "out", 187500),
-                ("2026-12-08T10:30:00+00:00", "Savings deposit - Monthly contribution", "savings", "in", 2500000),
-                ("2026-12-09T13:10:00+00:00", "Outgoing transfer - Savings withdrawal", "savings", "out", 650000),
-                ("2026-12-11T08:55:00+00:00", "Incoming transfer - Client payment", "current", "in", 18750000),
-                ("2026-12-12T17:25:00+00:00", "Outgoing transfer - Household expenses", "current", "out", 425000),
-                ("2026-12-14T12:40:00+00:00", "Incoming wire transfer - Account credit", "current", "in", 32000000),
-                ("2026-12-15T15:18:00+00:00", "Outgoing transfer - Scheduled payment", "current", "out", 1250000),
-                ("2026-12-17T09:05:00+00:00", "Savings deposit - Reserve contribution", "savings", "in", 5000000),
-                ("2026-12-18T18:32:00+00:00", "Outgoing transfer - Personal savings transfer", "savings", "out", 875000),
-                ("2026-12-20T10:12:00+00:00", "Incoming transfer - Funds received", "current", "in", 27500000),
-                ("2026-12-22T13:48:00+00:00", "Outgoing transfer - Service payment", "current", "out", 325000),
-                ("2026-12-24T09:35:00+00:00", "Incoming transfer - Holiday funds received", "current", "in", 15000000),
-                ("2026-12-26T16:22:00+00:00", "Outgoing transfer - Personal expense", "current", "out", 975000),
+                ("2026-12-02T09:15:00+00:00", "Incoming transfer from Jordan Ellis", "current", "in", 12500000),
+                ("2026-12-03T14:42:00+00:00", "Online payment to Northstar Electronics", "current", "out", 2850000),
+                ("2026-12-05T11:20:00+00:00", "Incoming wire from Meridian Consulting LLC", "current", "in", 45000000),
+                ("2026-12-06T16:05:00+00:00", "Electricity bill payment - City Utilities", "current", "out", 187500),
+                ("2026-12-08T10:30:00+00:00", "Transfer in from personal current account - Savings", "savings", "in", 2500000),
+                ("2026-12-09T13:10:00+00:00", "Transfer out to personal current account - Savings", "savings", "out", 650000),
+                ("2026-12-11T08:55:00+00:00", "Client payment received - Harper Design Studio", "current", "in", 18750000),
+                ("2026-12-12T17:25:00+00:00", "Card payment - Greenway Market", "current", "out", 425000),
+                ("2026-12-14T12:40:00+00:00", "Incoming wire from Redwood Capital Partners", "current", "in", 32000000),
+                ("2026-12-15T15:18:00+00:00", "Scheduled payment to Westlake Property Management", "current", "out", 1250000),
+                ("2026-12-17T09:05:00+00:00", "Transfer in from personal current account - Reserve", "savings", "in", 5000000),
+                ("2026-12-18T18:32:00+00:00", "Transfer out to personal current account - Reserve", "savings", "out", 875000),
+                ("2026-12-20T10:12:00+00:00", "Incoming ACH transfer from Summit Services Inc.", "current", "in", 27500000),
+                ("2026-12-22T13:48:00+00:00", "Online payment to Metro Mobile Services", "current", "out", 325000),
+                ("2026-12-24T09:35:00+00:00", "Incoming transfer from Alex Morgan", "current", "in", 15000000),
+                ("2026-12-26T16:22:00+00:00", "Card payment - Lakeside Hotel", "current", "out", 975000),
             ]
             for created_at, description, account_type, direction, amount_cents in additional_history:
                 sender_id = additional_admin["id"] if direction == "out" else None
