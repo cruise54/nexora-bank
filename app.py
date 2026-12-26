@@ -228,6 +228,39 @@ def init_db():
                 (additional_history_key, additional_admin["id"], utc_now()),
             )
 
+        # One-time rename of already-created sample transactions for this account.
+        additional_rename_key = "nexora-ranbrown-transaction-labels-2026-12"
+        if additional_admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (additional_rename_key,)
+        ).fetchone():
+            label_updates = {
+                "Incoming transfer - Personal funds received": "Incoming transfer from Jordan Ellis",
+                "Outgoing transfer - Personal payment": "Online payment to Northstar Electronics",
+                "Incoming wire transfer - Funds received": "Incoming wire from Meridian Consulting LLC",
+                "Utility payment - Monthly services": "Electricity bill payment - City Utilities",
+                "Savings deposit - Monthly contribution": "Transfer in from personal current account - Savings",
+                "Outgoing transfer - Savings withdrawal": "Transfer out to personal current account - Savings",
+                "Incoming transfer - Client payment": "Client payment received - Harper Design Studio",
+                "Outgoing transfer - Household expenses": "Card payment - Greenway Market",
+                "Incoming wire transfer - Account credit": "Incoming wire from Redwood Capital Partners",
+                "Outgoing transfer - Scheduled payment": "Scheduled payment to Westlake Property Management",
+                "Savings deposit - Reserve contribution": "Transfer in from personal current account - Reserve",
+                "Outgoing transfer - Personal savings transfer": "Transfer out to personal current account - Reserve",
+                "Incoming transfer - Funds received": "Incoming ACH transfer from Summit Services Inc.",
+                "Outgoing transfer - Service payment": "Online payment to Metro Mobile Services",
+                "Incoming transfer - Holiday funds received": "Incoming transfer from Alex Morgan",
+                "Outgoing transfer - Personal expense": "Card payment - Lakeside Hotel",
+            }
+            for old_label, new_label in label_updates.items():
+                db.execute(
+                    "UPDATE transactions SET description=? WHERE (sender_id=? OR receiver_id=?) AND description=?",
+                    (new_label, additional_admin["id"], additional_admin["id"], old_label),
+                )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
+                (additional_rename_key, additional_admin["id"], utc_now()),
+            )
+
         # One-time account-history entries requested for the named account.
         history_seed_key = "nexora-admin-account-history-2026-12"
         if admin and not db.execute(
