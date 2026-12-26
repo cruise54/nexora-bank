@@ -3,11 +3,16 @@
 {% block content %}
 <section class="auth-layout"><div class="auth-aside"><div class="eyebrow">WELCOME TO NEXORA</div><h1>Your money.<br><em>Your control.</em></h1><p>Open your NEXORA account and manage your USD account activity from one secure dashboard.</p><div class="aside-stat"><b>USD</b><span>One account. Simple banking.</span></div></div>
 <div class="auth-card register-card"><div class="form-kicker">ACCOUNT REGISTRATION</div><h2>Open your account</h2><p class="muted">Enter your details to get started.</p>
-<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="register-section-title">PERSONAL INFORMATION</div>
 <label>Full legal name<input name="full_name" autocomplete="name" maxlength="80" placeholder="As you would like it on your account" required></label>
+<label>Date of birth<input type="date" name="date_of_birth" autocomplete="bday" min="1900-01-01" required></label>
+<div class="register-section-title">CONTACT DETAILS</div>
 <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="150" required></label>
 <label>Mobile number<input type="tel" name="phone_number" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567" required></label>
-<label>Country of residence<input name="country" autocomplete="country-name" maxlength="80" placeholder="Enter your country" required></label>
+<label>Residential address<input name="address_line" autocomplete="street-address" maxlength="150" placeholder="House number and street" required></label>
+<div class="register-two-col"><label>City<input name="city" autocomplete="address-level2" maxlength="80" placeholder="City" required></label><label>State / region<input name="state_region" autocomplete="address-level1" maxlength="80" placeholder="State or region" required></label></div>
+<div class="register-two-col"><label>Postal / ZIP code<input name="postal_code" autocomplete="postal-code" maxlength="20" placeholder="Postal code" required></label><label>Country of residence<input name="country" autocomplete="country-name" maxlength="80" placeholder="Country" required></label></div>
+<div class="register-section-title">ACCOUNT SECURITY</div>
 <label>Create password<input type="password" name="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required></label>
 <label>Confirm password<input type="password" name="confirm_password" autocomplete="new-password" minlength="10" placeholder="Enter your password again" required></label>
 <button class="button primary full" type="submit">Open account <span>↗</span></button></form>
