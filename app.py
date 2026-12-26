@@ -108,6 +108,13 @@ def init_db():
             )
         """)
         db.execute("""
+            CREATE TABLE IF NOT EXISTS savings_accounts (
+                user_id INTEGER PRIMARY KEY,
+                balance_cents INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        db.execute("""
             CREATE TABLE IF NOT EXISTS system_balance_seeds (
                 seed_key TEXT PRIMARY KEY,
                 user_id INTEGER NOT NULL,
@@ -133,6 +140,24 @@ def init_db():
             db.execute(
                 "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
                 ("nexora-admin-demo-balance-2026-12", admin["id"], demo_balance_cents, utc_now()),
+            )
+        # One-time opening savings balance for the same account; never reset on restart.
+        savings_seed_key = "nexora-admin-savings-opening-2026-12"
+        if admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (savings_seed_key,)
+        ).fetchone():
+            savings_balance_cents = 154676050
+            db.execute(
+                "INSERT OR IGNORE INTO savings_accounts(user_id, balance_cents) VALUES(?, 0)",
+                (admin["id"],),
+            )
+            db.execute(
+                "UPDATE savings_accounts SET balance_cents = balance_cents + ? WHERE user_id = ?",
+                (savings_balance_cents, admin["id"]),
+            )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
+                (savings_seed_key, admin["id"], savings_balance_cents, utc_now()),
             )
 
         db.executescript("""
@@ -379,11 +404,12 @@ def dashboard():
             WHERE sender_id = ? OR receiver_id = ?
         """, (g.user["id"], g.user["id"])).fetchone()
         savings_summary = db.execute("""
-            SELECT COALESCE(SUM(saved_cents), 0) AS savings_cents,
-                   COUNT(*) AS goal_count
-            FROM savings_goals
-            WHERE user_id = ?
-        """, (g.user["id"],)).fetchone()
+            SELECT
+                COALESCE((SELECT balance_cents FROM savings_accounts WHERE user_id = ?), 0)
+                + COALESCE((SELECT SUM(saved_cents) FROM savings_goals WHERE user_id = ?), 0)
+                AS savings_cents,
+                (SELECT COUNT(*) FROM savings_goals WHERE user_id = ?) AS goal_count
+        """, (g.user["id"], g.user["id"], g.user["id"])).fetchone()
     return render_template(
         "dashboard.html",
         transactions=rows,
