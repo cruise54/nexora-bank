@@ -164,6 +164,33 @@ def init_db():
                 (savings_seed_key, admin["id"], savings_balance_cents, utc_now()),
             )
 
+        # One-time account-history entries requested for the named account.
+        history_seed_key = "nexora-admin-account-history-2026-12"
+        if admin and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (history_seed_key,)
+        ).fetchone():
+            history_entries = [
+                ("2026-12-10T12:00:00+00:00", "Incoming transfer - Personal funds received", "current", 500000),
+                ("2026-12-14T12:00:00+00:00", "Bank transfer received - Account funding", "current", 850000),
+                ("2026-12-18T12:00:00+00:00", "Transfer to savings - Monthly savings contribution", "savings", 300000),
+                ("2026-12-21T12:00:00+00:00", "Incoming wire transfer - Funds received", "current", 1200000),
+                ("2026-12-24T12:00:00+00:00", "Savings deposit - Personal reserve funds", "savings", 500000),
+            ]
+            current_credit = sum(item[3] for item in history_entries if item[2] == "current")
+            savings_credit = sum(item[3] for item in history_entries if item[2] == "savings")
+            db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (current_credit, admin["id"]))
+            db.execute("INSERT OR IGNORE INTO savings_accounts(user_id,balance_cents) VALUES(?,0)", (admin["id"],))
+            db.execute("UPDATE savings_accounts SET balance_cents=balance_cents+? WHERE user_id=?", (savings_credit, admin["id"]))
+            for created_at, description, account_type, amount_cents in history_entries:
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
+                    (admin["id"], amount_cents, "NX" + secrets.token_hex(7).upper(), description, account_type, created_at),
+                )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
+                (history_seed_key, admin["id"], current_credit + savings_credit, utc_now()),
+            )
+
         db.executescript("""
             CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
@@ -571,10 +598,17 @@ def transactions():
     if request.method == "POST":
         amount = parse_amount(request.form.get("amount", ""))
         account_type = request.form.get("account_type", "current")
-        description = request.form.get("description", "").strip()[:100] or "Incoming transaction"
-        if amount is None or account_type not in ("current", "savings"):
-            flash("Enter a valid amount and account.", "error")
+        description = request.form.get("description", "").strip()[:140] or "Incoming transfer - Personal funds received"
+        transaction_date = request.form.get("transaction_date", "").strip()
+        try:
+            selected_date = date.fromisoformat(transaction_date)
+            valid_date = selected_date <= date.today()
+        except ValueError:
+            valid_date = False
+        if amount is None or account_type not in ("current", "savings") or not valid_date:
+            flash("Enter a valid amount, account and transaction date (today or earlier).", "error")
             return redirect(url_for("transactions"))
+        created_at = selected_date.isoformat() + "T12:00:00+00:00"
         with db_session() as db:
             db.execute("BEGIN IMMEDIATE")
             if account_type == "savings":
@@ -584,7 +618,7 @@ def transactions():
                 db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (amount, g.user["id"]))
             reference = "NX" + secrets.token_hex(7).upper()
             db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
-                       (g.user["id"], amount, reference, description, account_type, utc_now()))
+                       (g.user["id"], amount, reference, description, account_type, created_at))
             add_notice(db, g.user["id"], "Incoming transaction recorded", f"{money(amount)} added to your {account_type} account.")
         flash(f"{money(amount)} added to your {account_type} account.", "success")
         return redirect(url_for("transactions"))
