@@ -18,6 +18,30 @@
   </aside>
 </section>
 <section class="dashboard-account-strip"><div><span>ACCOUNT HOLDER</span><strong>{{ g.user.full_name }}</strong></div><div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div><div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div></section>
+<section class="dashboard-insights">
+  <div class="section-heading"><div><div class="form-kicker">MONTHLY OVERVIEW</div><h2>{{ month_label }}</h2></div><span class="insight-caption">Based on completed NEXORA transfers</span></div>
+  <div class="insight-grid">
+    <article class="insight-card"><span class="insight-icon received"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></span><div><small>Total received</small><strong>{{ month_summary.received_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
+    <article class="insight-card"><span class="insight-icon sent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></span><div><small>Total sent</small><strong>{{ month_summary.sent_cents|money }}</strong><span class="insight-foot">This month</span></div></article>
+    <article class="insight-card"><span class="insight-icon count"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Transfers made</small><strong>{{ month_summary.transaction_count }}</strong><span class="insight-foot">This month</span></div></article>
+  </div>
+</section>
+<section class="dashboard-detail-grid">
+  <article class="dashboard-detail-card">
+    <div class="detail-card-heading"><span class="detail-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><div><b>Account information</b><small>Your NEXORA account details</small></div></div>
+    <div class="detail-line"><span>Account holder</span><strong>{{ g.user.full_name }}</strong></div>
+    <div class="detail-line"><span>Account type</span><strong>Personal · USD</strong></div>
+    <div class="detail-line"><span>Account opened</span><strong>{{ g.user.created_at[:10] }}</strong></div>
+    <div class="detail-line"><span>Total transfers</span><strong>{{ lifetime_transaction_count }}</strong></div>
+    <a class="detail-card-link" href="{{ url_for('profile') }}">View personal details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6"/></svg></a>
+  </article>
+  <article class="dashboard-detail-card security-detail-card">
+    <div class="detail-card-heading"><span class="detail-heading-icon security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><div><b>Account security</b><small>Keep your access protected</small></div></div>
+    <div class="security-status-line"><span class="security-status-dot"></span><div><strong>Password-protected access</strong><small>Your account requires your sign-in credentials.</small></div></div>
+    <p class="security-tip">For added safety, use a unique password and sign out when using a shared device.</p>
+    <a class="detail-card-link" href="{{ url_for('profile') }}">Review your profile <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6"/></svg></a>
+  </article>
+</section>
 <section class="activity-section dashboard-recent">
   <div class="section-heading"><div><div class="form-kicker">ACCOUNT ACTIVITY</div><h2>Recent transactions</h2></div><a href="{{ url_for('transactions') }}" class="text-link">View all <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6"/></svg></a></div>
   {% if transactions %}<div class="activity-list">
