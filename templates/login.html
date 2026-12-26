@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign in · NEXORA BANK{% endblock %}
+{% block content %}
+<section class="auth-layout"><div class="auth-aside"><div class="eyebrow">YOUR NEXORA SPACE</div><h1>Good to see<br><em>you again.</em></h1><p>Sign in to view your demo balance, send internal transfers, and check your activity.</p><div class="aside-stat"><b>USD · $</b><span>One currency. A clear experience.</span></div></div>
+<div class="auth-card"><div class="form-kicker">WELCOME BACK</div><h2>Sign in</h2><p class="muted">Enter your account details below.</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" placeholder="Your password" required></label>
+<button class="button primary full" type="submit">Sign in <span>↗</span></button></form>
+<p class="form-foot">New to NEXORA? <a href="{{ url_for('register') }}">Create a demo account</a></p><p class="tiny-note">Fictional simulator — no real banking access.</p></div></section>
+{% endblock %}
