@@ -13,18 +13,22 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span><span>NEXORA <small>BANK</small></span></a>
-    <nav>
-      {% if g.user %}
-        <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('profile') }}">Profile</a>
-        <a href="{{ url_for('virtual_card') }}">Virtual card</a>
-        <a href="{{ url_for('transfer') }}">Transfer</a>
-        <a href="{{ url_for('transactions') }}">Activity</a>
-        <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit">Log out</button></form>
-      {% else %}
-        <a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Open an account</a>
-      {% endif %}
-    </nav>
+    {% if g.user %}
+      <button class="mobile-menu-trigger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="account-navigation"><span></span><span></span><span></span></button>
+      <div class="mobile-nav-backdrop" data-menu-close></div>
+      <nav id="account-navigation" class="account-navigation">
+        <div class="mobile-nav-heading"><span>YOUR ACCOUNT</span><button type="button" class="mobile-nav-close" aria-label="Close navigation" data-menu-close>×</button></div>
+        <a href="{{ url_for('dashboard') }}"><span class="nav-item-icon">⌂</span>Dashboard</a>
+        <a href="{{ url_for('profile') }}"><span class="nav-item-icon">◉</span>Profile</a>
+        <a href="{{ url_for('virtual_card') }}"><span class="nav-item-icon">▤</span>Virtual card</a>
+        <a href="{{ url_for('transfer') }}"><span class="nav-item-icon">⇄</span>Transfer</a>
+        <a href="{{ url_for('transactions') }}"><span class="nav-item-icon">◷</span>Activity</a>
+        <div class="mobile-nav-divider"></div>
+        <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit"><span class="nav-item-icon">↗</span>Log out</button></form>
+      </nav>
+    {% else %}
+      <nav class="public-navigation"><a href="{{ url_for('login') }}">Sign in</a><a class="nav-cta" href="{{ url_for('register') }}">Open an account</a></nav>
+    {% endif %}
   </header>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<section class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</section>{% endif %}
@@ -67,6 +71,24 @@
     })();
   </script>
 
+  <script>
+    (function () {
+      const header = document.querySelector(".topbar");
+      const trigger = document.querySelector(".mobile-menu-trigger");
+      const navigation = document.querySelector(".account-navigation");
+      if (!header || !trigger || !navigation) return;
+      function setMenu(open) {
+        header.classList.toggle("menu-open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+        trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+        document.body.classList.toggle("navigation-locked", open);
+      }
+      trigger.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+      document.querySelectorAll("[data-menu-close]").forEach(item => item.addEventListener("click", () => setMenu(false)));
+      navigation.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenu(false)));
+      document.addEventListener("keydown", event => { if (event.key === "Escape") setMenu(false); });
+    })();
+  </script>
   <script>
     document.querySelectorAll('input[type="password"]').forEach(function(input){
       const wrapper=document.createElement('span');
