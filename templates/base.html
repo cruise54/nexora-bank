@@ -23,6 +23,10 @@
         <a href="{{ url_for('virtual_card') }}"><span class="nav-item-icon">▤</span>Virtual card</a>
         <a href="{{ url_for('transfer') }}"><span class="nav-item-icon">⇄</span>Transfer</a>
         <a href="{{ url_for('transactions') }}"><span class="nav-item-icon">◷</span>Activity</a>
+        <a href="{{ url_for('features') }}"><span class="nav-item-icon">✧</span>More services</a>
+        <a href="{{ url_for('notifications') }}"><span class="nav-item-icon">♧</span>Notifications</a>
+        <a href="{{ url_for('security') }}"><span class="nav-item-icon">⌑</span>Security</a>
+        <a href="{{ url_for('statements') }}"><span class="nav-item-icon">▧</span>Statements</a>
         <div class="mobile-nav-divider"></div>
         <form class="nav-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="nav-signout" type="submit"><span class="nav-item-icon">↗</span>Log out</button></form>
       </nav>
