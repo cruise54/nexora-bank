@@ -307,7 +307,7 @@ def transfer():
                             (sender["id"], recipient["id"], amount_cents, reference, description, utc_now()),
                         )
                         db.commit()
-                        flash(f"Demo transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
+                        flash(f"Transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
                         return redirect(url_for("dashboard"))
             except sqlite3.Error:
                 flash("The transfer could not be completed. Please try again.", "error")
