@@ -641,7 +641,7 @@ def transactions():
     with db_session() as db:
         rows = db.execute(sql, params).fetchall()
         savings = db.execute("SELECT COALESCE((SELECT balance_cents FROM savings_accounts WHERE user_id=?),0) + COALESCE((SELECT SUM(saved_cents) FROM savings_goals WHERE user_id=?),0)", (g.user["id"],g.user["id"])).fetchone()[0]
-    return render_template("transactions.html", transactions=rows, search=search, kind=kind, current_balance=g.user["balance_cents"], savings_balance=savings)
+    return render_template("transactions.html", transactions=rows, search=search, kind=kind, current_balance=g.user["balance_cents"], savings_balance=savings, today=date.today().isoformat())
 
 
 
