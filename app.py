@@ -1,0 +1,286 @@
+import os
+import re
+import secrets
+import sqlite3
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from functools import wraps
+
+from flask import Flask, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+DATABASE = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "nexora.sqlite3"))
+
+app = Flask(__name__)
+app.config.update(
+    SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-this-secret"),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
+    MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+)
+
+
+def connect_db():
+    db = sqlite3.connect(DATABASE, timeout=15)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("PRAGMA busy_timeout = 15000")
+    return db
+
+
+def init_db():
+    os.makedirs(os.path.dirname(DATABASE) or ".", exist_ok=True)
+    with connect_db() as db:
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                account_number TEXT NOT NULL UNIQUE,
+                balance_cents INTEGER NOT NULL DEFAULT 100000,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS transactions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender_id INTEGER,
+                receiver_id INTEGER,
+                amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+                reference TEXT NOT NULL UNIQUE,
+                description TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(sender_id) REFERENCES users(id),
+                FOREIGN KEY(receiver_id) REFERENCES users(id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_tx_sender ON transactions(sender_id, id DESC);
+            CREATE INDEX IF NOT EXISTS idx_tx_receiver ON transactions(receiver_id, id DESC);
+        """)
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def money(cents):
+    return f"${cents / 100:,.2f}"
+
+
+app.jinja_env.filters["money"] = money
+
+
+def csrf_token():
+    if "_csrf" not in session:
+        session["_csrf"] = secrets.token_urlsafe(32)
+    return session["_csrf"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def protect_posts():
+    if request.method == "POST":
+        sent = request.form.get("_csrf", "")
+        expected = session.get("_csrf", "")
+        if not sent or not expected or not secrets.compare_digest(sent, expected):
+            flash("Your session expired. Please try again.", "error")
+            return redirect(request.referrer or url_for("index"))
+
+
+@app.before_request
+def load_user():
+    g.user = None
+    user_id = session.get("user_id")
+    if user_id:
+        with connect_db() as db:
+            g.user = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if g.user is None:
+            session.clear()
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None:
+            flash("Please sign in to continue.", "error")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def make_account_number(db):
+    for _ in range(30):
+        number = "4" + "".join(secrets.choice("0123456789") for _ in range(9))
+        exists = db.execute("SELECT 1 FROM users WHERE account_number = ?", (number,)).fetchone()
+        if not exists:
+            return number
+    raise RuntimeError("Could not generate a unique account number")
+
+
+def parse_amount(value):
+    try:
+        amount = Decimal(value.strip())
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("1000000"):
+            return None
+        cents = amount.quantize(Decimal("0.01"))
+        if cents != amount:
+            return None
+        return int(cents * 100)
+    except (InvalidOperation, AttributeError):
+        return None
+
+
+@app.get("/")
+def index():
+    if g.user:
+        return redirect(url_for("dashboard"))
+    return render_template("index.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if g.user:
+        return redirect(url_for("dashboard"))
+    if request.method == "POST":
+        name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        if len(name) < 2 or len(name) > 80:
+            flash("Enter your full name (2–80 characters).", "error")
+        elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 150:
+            flash("Enter a valid email address.", "error")
+        elif len(password) < 8:
+            flash("Your password must be at least 8 characters.", "error")
+        else:
+            try:
+                with connect_db() as db:
+                    account = make_account_number(db)
+                    cur = db.execute(
+                        "INSERT INTO users(full_name,email,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?)",
+                        (name, email, generate_password_hash(password), account, 100000, utc_now()),
+                    )
+                    user_id = cur.lastrowid
+                    db.execute(
+                        "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(NULL,?,?,?,?,?)",
+                        (user_id, 100000, "WELCOME-" + secrets.token_hex(6).upper(), "NEXORA demo welcome credit", utc_now()),
+                    )
+                session.clear()
+                session["user_id"] = user_id
+                flash("Your demo account is ready. Your $1,000 welcome balance is fictional.", "success")
+                return redirect(url_for("dashboard"))
+            except sqlite3.IntegrityError:
+                flash("An account with that email already exists. Please sign in.", "error")
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if g.user:
+        return redirect(url_for("dashboard"))
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        with connect_db() as db:
+            user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if user and check_password_hash(user["password_hash"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            flash("Welcome back to NEXORA.", "success")
+            return redirect(url_for("dashboard"))
+        flash("Email or password is incorrect.", "error")
+    return render_template("login.html")
+
+
+@app.post("/logout")
+@login_required
+def logout():
+    session.clear()
+    flash("You have been signed out.", "success")
+    return redirect(url_for("index"))
+
+
+@app.get("/dashboard")
+@login_required
+def dashboard():
+    with connect_db() as db:
+        rows = db.execute("""
+            SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
+                   r.full_name AS receiver_name, r.account_number AS receiver_account
+            FROM transactions t
+            LEFT JOIN users s ON s.id = t.sender_id
+            LEFT JOIN users r ON r.id = t.receiver_id
+            WHERE t.sender_id = ? OR t.receiver_id = ?
+            ORDER BY t.id DESC LIMIT 8
+        """, (g.user["id"], g.user["id"])).fetchall()
+    return render_template("dashboard.html", transactions=rows)
+
+
+@app.route("/transfer", methods=["GET", "POST"])
+@login_required
+def transfer():
+    if request.method == "POST":
+        recipient_account = request.form.get("account_number", "").strip()
+        amount_cents = parse_amount(request.form.get("amount", ""))
+        note = request.form.get("note", "").strip()[:100]
+        if not re.fullmatch(r"\d{10}", recipient_account):
+            flash("Enter a valid 10-digit NEXORA account number.", "error")
+        elif amount_cents is None:
+            flash("Enter an amount with up to two decimal places.", "error")
+        elif recipient_account == g.user["account_number"]:
+            flash("You cannot transfer to your own account.", "error")
+        else:
+            try:
+                with connect_db() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    recipient = db.execute("SELECT * FROM users WHERE account_number = ?", (recipient_account,)).fetchone()
+                    sender = db.execute("SELECT * FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+                    if recipient is None:
+                        db.rollback()
+                        flash("That NEXORA account number was not found.", "error")
+                    elif sender["balance_cents"] < amount_cents:
+                        db.rollback()
+                        flash("Insufficient demo funds. No money was moved.", "error")
+                    else:
+                        db.execute("UPDATE users SET balance_cents = balance_cents - ? WHERE id = ?", (amount_cents, sender["id"]))
+                        db.execute("UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?", (amount_cents, recipient["id"]))
+                        reference = "NX" + secrets.token_hex(7).upper()
+                        description = note or "NEXORA internal transfer"
+                        db.execute(
+                            "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,?,?,?,?,?)",
+                            (sender["id"], recipient["id"], amount_cents, reference, description, utc_now()),
+                        )
+                        db.commit()
+                        flash(f"Demo transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
+                        return redirect(url_for("dashboard"))
+            except sqlite3.Error:
+                flash("The transfer could not be completed. Please try again.", "error")
+    return render_template("transfer.html")
+
+
+@app.get("/transactions")
+@login_required
+def transactions():
+    with connect_db() as db:
+        rows = db.execute("""
+            SELECT t.*, s.full_name AS sender_name, s.account_number AS sender_account,
+                   r.full_name AS receiver_name, r.account_number AS receiver_account
+            FROM transactions t
+            LEFT JOIN users s ON s.id = t.sender_id
+            LEFT JOIN users r ON r.id = t.receiver_id
+            WHERE t.sender_id = ? OR t.receiver_id = ?
+            ORDER BY t.id DESC LIMIT 100
+        """, (g.user["id"], g.user["id"])).fetchall()
+    return render_template("transactions.html", transactions=rows)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "app": "NEXORA BANK demo"}
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
