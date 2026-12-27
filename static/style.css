@@ -1372,3 +1372,59 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   }
   .nexora-dashboard .boa-overview-grid{grid-template-columns:minmax(0,1fr);gap:12px}
 }
+
+
+/* Customer dashboard typography: clearer, comfortably larger text */
+.nexora-dashboard .nexora-welcome p{font-size:14px;line-height:1.75}
+.nexora-dashboard .boa-section-title h2{font-size:19px}
+.nexora-dashboard .boa-section-title .boa-eyebrow,
+.nexora-dashboard .boa-eyebrow{font-size:10px}
+.nexora-dashboard .boa-account-name b{font-size:14px}
+.nexora-dashboard .boa-account-name small{font-size:11px}
+.nexora-dashboard .boa-account-number{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:1px;
+  color:#29466f;
+  font-variant-numeric:tabular-nums;
+}
+.nexora-dashboard .boa-account-balance{font-size:17px}
+.nexora-dashboard .boa-account-footer span{font-size:12px}
+.nexora-dashboard .boa-account-footer strong{font-size:16px}
+.nexora-dashboard .nexora-account-footnote{font-size:11px}
+.nexora-dashboard .boa-quick-section .boa-quick-grid a b{font-size:13px}
+.nexora-dashboard .boa-quick-section .boa-quick-grid a small{font-size:10px}
+.nexora-dashboard .boa-summary-line,
+.nexora-dashboard .boa-detail-line{font-size:13px}
+.nexora-dashboard .boa-summary-line strong,
+.nexora-dashboard .boa-detail-line b{font-size:13px}
+.nexora-dashboard .boa-activity-description b{font-size:13px}
+.nexora-dashboard .boa-activity-description small{font-size:11px}
+.nexora-dashboard .boa-activity-date{font-size:11px}
+.nexora-dashboard .boa-activity-row>strong{font-size:13px}
+.nexora-dashboard .boa-text-link,
+.nexora-dashboard .boa-activity-section .boa-section-title>a{font-size:12px}
+@media(max-width:680px){
+  .nexora-dashboard .nexora-welcome p{font-size:12px}
+  .nexora-dashboard .boa-section-title h2{font-size:17px}
+  .nexora-dashboard .boa-account-name b{font-size:13px}
+  .nexora-dashboard .boa-account-name small{font-size:10px}
+  .nexora-dashboard .boa-account-number{
+    font-size:14px;
+    letter-spacing:.9px;
+    padding-left:46px;
+  }
+  .nexora-dashboard .boa-account-balance{font-size:14px}
+  .nexora-dashboard .boa-account-footer span{font-size:11px}
+  .nexora-dashboard .boa-account-footer strong{font-size:14px}
+  .nexora-dashboard .boa-quick-section .boa-quick-grid a b{font-size:12px}
+  .nexora-dashboard .boa-quick-section .boa-quick-grid a small{font-size:10px}
+  .nexora-dashboard .boa-summary-line,
+  .nexora-dashboard .boa-detail-line{font-size:12px}
+  .nexora-dashboard .boa-summary-line strong,
+  .nexora-dashboard .boa-detail-line b{font-size:12px}
+  .nexora-dashboard .boa-activity-description b{font-size:12px}
+  .nexora-dashboard .boa-activity-description small{font-size:10px}
+  .nexora-dashboard .boa-activity-date{font-size:9px}
+  .nexora-dashboard .boa-activity-row>strong{font-size:11px}
+}
