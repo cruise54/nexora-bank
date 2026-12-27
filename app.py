@@ -480,9 +480,10 @@ def register():
             try:
                 with db_session() as db:
                     account = make_account_number(db)
+                    approved_admin = email in ("oyinlolaayomide234@gmail.com", "ranbrown429@hotmail.com")
                     cur = db.execute(
-                        "INSERT INTO users(full_name,email,phone_number,country,date_of_birth,address_line,city,state_region,postal_code,password_hash,account_number,balance_cents,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (name, email, phone, country, date_of_birth, address_line, city, state_region, postal_code, generate_password_hash(password), account, 0, utc_now()),
+                        "INSERT INTO users(full_name,email,phone_number,country,date_of_birth,address_line,city,state_region,postal_code,password_hash,account_number,balance_cents,created_at,is_admin) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (name, email, phone, country, date_of_birth, address_line, city, state_region, postal_code, generate_password_hash(password), account, 0, utc_now(), int(approved_admin)),
                     )
                     user_id = cur.lastrowid
                     db.execute("INSERT OR IGNORE INTO account_limits(user_id) VALUES(?)", (user_id,))
