@@ -1525,3 +1525,88 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   .nexora-accounts .boa-account-symbol{width:36px;height:36px}
   .nexora-accounts .boa-account-footer{padding:12px 11px}
 }
+
+
+/* Polished recent-transaction list on the customer dashboard */
+.nexora-dashboard .boa-activity-section{
+  overflow:hidden;
+  border-radius:14px;
+  background:#fff;
+}
+.nexora-dashboard .boa-activity-section>.boa-section-title{
+  padding:20px 22px 16px;
+}
+.nexora-dashboard .boa-activity-table{
+  display:grid;
+  gap:8px;
+  padding:10px 14px 14px;
+  border-top:1px solid #edf0f5;
+}
+.nexora-dashboard .boa-activity-head{
+  margin:0 5px 2px;
+  padding:8px 10px;
+  border-radius:6px;
+  background:#f6f8fb;
+  color:#7b8799;
+}
+.nexora-dashboard .boa-activity-row{
+  min-height:66px;
+  padding:12px 10px;
+  border:1px solid #edf0f4;
+  border-radius:9px;
+  background:#fff;
+  transition:background .16s,border-color .16s;
+}
+.nexora-dashboard .boa-activity-row:hover{
+  background:#fbfcfe;
+  border-color:#dfe6f0;
+}
+.nexora-dashboard .boa-credit,
+.nexora-dashboard .boa-debit{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  font-size:16px;
+}
+.nexora-dashboard .boa-credit{background:#eaf5ef;color:#247b59}
+.nexora-dashboard .boa-debit{background:#f8eeee;color:#a13e48}
+.nexora-dashboard .boa-activity-description b{font-weight:700;color:#1c2d48}
+.nexora-dashboard .boa-activity-description small{color:#8994a5}
+.nexora-dashboard .boa-activity-date{color:#78869a}
+.nexora-dashboard .boa-activity-row>strong{font-weight:800;color:#263b59}
+.nexora-dashboard .boa-activity-row>strong.boa-positive{color:#21815b}
+.nexora-dashboard .boa-no-activity{
+  padding:38px 20px;
+  background:#fbfcfe;
+}
+.nexora-dashboard .boa-empty-symbol{
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:#eef2f8;color:#29466f;
+}
+@media(max-width:680px){
+  .nexora-dashboard .boa-activity-section>.boa-section-title{padding:16px 14px 13px}
+  .nexora-dashboard .boa-activity-table{gap:7px;padding:9px}
+  .nexora-dashboard .boa-activity-row{
+    min-height:68px;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px 8px;
+    padding:10px 9px;
+  }
+  .nexora-dashboard .boa-activity-description{
+    grid-column:1;grid-row:1/3;gap:9px;
+  }
+  .nexora-dashboard .boa-activity-description b{font-size:12px}
+  .nexora-dashboard .boa-activity-description small{font-size:10px}
+  .nexora-dashboard .boa-credit,
+  .nexora-dashboard .boa-debit{width:31px;height:31px}
+  .nexora-dashboard .boa-activity-date{
+    grid-column:2;grid-row:1;
+    font-size:9px;text-align:right;
+  }
+  .nexora-dashboard .boa-activity-row>strong{
+    grid-column:2;grid-row:2;
+    font-size:12px;text-align:right;
+  }
+}
