@@ -1,2 +1,33 @@
-{% extends "base.html" %}{% block title %}Security · NEXORA BANK{% endblock %}{% block content %}
-<div class="feature-page"><div class="feature-heading"><div><div class="eyebrow">ACCOUNT PROTECTION</div><h1>Security centre.</h1><p>Manage your sign-in password and review your account details.</p></div><a class="feature-button" href="{{ url_for('dashboard') }}">Back to overview</a></div><div class="feature-grid"><section class="feature-card"><h2>Update password</h2><form class="feature-form" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Current password<input type="password" name="current_password" required></label><label>New password<input type="password" name="new_password" minlength="10" required></label><label>Confirm new password<input type="password" name="confirm_password" minlength="10" required></label><button>Update password</button></form></section><section class="feature-card"><h2>Profile completion</h2><p>Keep your contact and account details up to date.</p><div class="profile-completion"><strong>{{ ((completed/total)*100)|round|int }}%</strong><p class="feature-muted">{{ completed }} of {{ total }} personal details completed.</p><div class="progress-track"><span style="width:{{ (completed/total)*100 }}%"></span></div></div><a class="detail-card-link" href="{{ url_for('profile') }}">Review personal details →</a></section></div></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Security · NEXORA BANK{% endblock %}
+{% block content %}
+<div class="feature-page nexora-security-page">
+  <div class="feature-heading">
+    <div><div class="eyebrow">ACCOUNT PROTECTION</div><h1>Security centre.</h1><p>Manage your sign-in password and keep your account details current.</p></div>
+    <a class="feature-button" href="{{ url_for('dashboard') }}">Back to overview</a>
+  </div>
+  <div class="feature-grid">
+    <section class="feature-card security-password-card">
+      <div class="security-card-heading"><span class="security-symbol" aria-hidden="true">⌑</span><div><h2>Update password</h2><p>Choose a strong password you do not use elsewhere.</p></div></div>
+      <form class="feature-form" method="post" autocomplete="on">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label>New password<input type="password" name="new_password" minlength="10" autocomplete="new-password" aria-describedby="password-guidance" required></label>
+        <label>Confirm new password<input type="password" name="confirm_password" minlength="10" autocomplete="new-password" required></label>
+        <p class="security-password-guidance" id="password-guidance">Use at least 10 characters. A longer, unique passphrase is recommended.</p>
+        <button type="submit">Update password</button>
+      </form>
+    </section>
+    <section class="feature-card security-profile-card">
+      <div class="security-card-heading"><span class="security-symbol" aria-hidden="true">✓</span><div><h2>Profile completion</h2><p>Keep your contact and account details up to date.</p></div></div>
+      <div class="profile-completion">
+        <strong>{{ ((completed/total)*100)|round|int }}%</strong>
+        <p class="feature-muted">{{ completed }} of {{ total }} personal details completed.</p>
+        <div class="progress-track"><span style="width:{{ (completed/total)*100 }}%"></span></div>
+      </div>
+      <a class="detail-card-link" href="{{ url_for('profile') }}">Review personal details <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+  <div class="security-note"><span aria-hidden="true">◇</span><p><b>Sign-in safety</b><br>Never share your password or verification codes. NEXORA will never ask you to send your password in a message.</p></div>
+</div>
+{% endblock %}
