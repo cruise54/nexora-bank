@@ -1610,3 +1610,18 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
     font-size:12px;text-align:right;
   }
 }
+
+
+/* Compact copy controls for account numbers */
+.nexora-account-number-wrap{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.nexora-copy-account{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:5px 8px;border:1px solid #e3e9f1;border-radius:7px;background:#fff;color:#345176;font:700 10px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.nexora-copy-account:hover{background:#f4f7fb;border-color:#cbd6e5}
+.nexora-copy-account svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nexora-detail-copy{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.nexora-detail-copy b{font-variant-numeric:tabular-nums;letter-spacing:.5px}
+@media(max-width:680px){
+ .nexora-account-number-wrap{grid-column:1;grid-row:2;padding-left:46px;gap:7px;flex-wrap:wrap}
+ .nexora-accounts .boa-account-number{padding-left:0;font-size:12px}
+ .nexora-copy-account{min-height:25px;padding:4px 7px;font-size:9px}
+ .nexora-detail-copy{gap:7px}
+}
