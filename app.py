@@ -371,6 +371,7 @@ def init_db():
                 ("2026-08-10T15:15:00+00:00", "Warehouse and supplier operating costs", "current", "out", 6950000),
                 ("2026-08-12T10:00:00+00:00", "August lumber contract settlement", "current", "in", 9150000),
                 ("2026-08-12T16:10:00+00:00", "August transport and staff expenses", "current", "out", 9150000),
+                ("2026-08-12T17:00:00+00:00", "Staff and other expenses", "current", "out", 4900000),
             ]
             # Additional paired savings activity keeps the savings ledger net unchanged.
             savings_pairs = [
@@ -410,6 +411,27 @@ def init_db():
             db.execute(
                 "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
                 (richard_seed_key, richard["id"], 520000000, utc_now()),
+            )
+
+        # Backfill the final $49,000 expense if an earlier deployment already applied v1.
+        # This is history-only: the requested closing balance remains exactly $1,200,000.
+        richard_adjustment_key = "nexora-richardbr109-final-expense-history-2026-08-v1"
+        if richard and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (richard_adjustment_key,)
+        ).fetchone():
+            existing_expense = db.execute(
+                "SELECT 1 FROM transactions WHERE sender_id=? AND description=? AND created_at=? LIMIT 1",
+                (richard["id"], "Staff and other expenses", "2026-08-12T17:00:00+00:00"),
+            ).fetchone()
+            if not existing_expense:
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(?,?,?, ?,?,?,?)",
+                    (richard["id"], None, 4900000, "NX" + secrets.token_hex(7).upper(),
+                     "Staff and other expenses", "current", "2026-08-12T17:00:00+00:00"),
+                )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
+                (richard_adjustment_key, richard["id"], utc_now()),
             )
 
         db.executescript("""
