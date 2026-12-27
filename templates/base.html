@@ -8,11 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='nexora-mark.svg') }}">
+  <meta name="description" content="NEXORA BANK — a premium digital banking simulator for demonstration and learning.">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{{ 'boa-body' if request.endpoint == 'dashboard' else '' }}">
   <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span><span>NEXORA <small>BANK</small></span></a>
+    <a class="brand" href="{{ url_for('index') }}" aria-label="NEXORA BANK home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M9 29V11l22 18V11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 11h4v4" fill="none" stroke="#c9a96e" stroke-width="2" stroke-linecap="round"/></svg></span><span>NEXORA <small>BANK</small></span></a>
     {% if g.user %}
       <button class="mobile-menu-trigger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="account-navigation"><span></span><span></span><span></span></button>
       <div class="mobile-nav-backdrop" data-menu-close></div>
@@ -113,6 +115,34 @@
       });
       wrapper.appendChild(toggle);
     });
+  </script>
+
+  <script>
+    (function () {
+      const toggle = document.querySelector("[data-balance-toggle]");
+      if (!toggle) return;
+      const values = document.querySelectorAll("[data-private-balance]");
+      let hidden = false;
+      toggle.addEventListener("click", function () {
+        hidden = !hidden;
+        values.forEach(function (value) {
+          value.textContent = hidden ? "••••••••" : value.dataset.privateBalance;
+        });
+        toggle.setAttribute("aria-pressed", String(hidden));
+        toggle.setAttribute("aria-label", hidden ? "Show account balances" : "Hide account balances");
+        toggle.innerHTML = hidden ? "Show balances <span aria-hidden=\"true\">◉</span>" : "Hide balances <span aria-hidden=\"true\">◎</span>";
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      const greeting = document.querySelector("[data-time-greeting]");
+      if (!greeting) return;
+      const hour = new Date().getHours();
+      greeting.textContent = hour < 12 ? "Good morning" : (hour < 18 ? "Good afternoon" : "Good evening");
+      const date = document.querySelector("[data-local-date]");
+      if (date) date.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+    })();
   </script>
 
 </body>
