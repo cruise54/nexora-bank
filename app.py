@@ -89,6 +89,8 @@ def init_db():
         if "account_type" not in transaction_columns:
             db.execute("ALTER TABLE transactions ADD COLUMN account_type TEXT NOT NULL DEFAULT 'current'")
         user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()}
+        if "is_admin" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
         if "phone_number" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
         if "country" not in user_columns:
@@ -127,6 +129,9 @@ def init_db():
                 FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
             )
         """)
+        # Grant administrator access only to the two explicitly approved email addresses.
+        admin_emails = ("oyinlolaayomide234@gmail.com", "ranbrown429@hotmail.com")
+        db.execute("UPDATE users SET is_admin=1 WHERE lower(email) IN (?,?)", admin_emails)
         # Apply this simulator's one-time admin demo balance only to the named account.
         admin = db.execute(
             "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
@@ -379,6 +384,17 @@ def login_required(view):
         if g.user is None:
             flash("Please sign in to continue.", "error")
             return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not g.user or not g.user["is_admin"]:
+            flash("Administrator access is required.", "error")
+            return redirect(url_for("dashboard"))
         return view(*args, **kwargs)
     return wrapped
 
@@ -1060,6 +1076,72 @@ def statements():
     from flask import send_file
     return send_file(output, mimetype="application/pdf", as_attachment=True,
                      download_name="nexora-account-statement.pdf")
+
+
+@app.route("/admin", methods=["GET", "POST"])
+@admin_required
+def admin_dashboard():
+    if request.method == "POST":
+        target_raw = request.form.get("user_id", "").strip()
+        account_type = request.form.get("account_type", "current")
+        raw_amount = request.form.get("amount", "").strip().replace(",", "").replace("$", "")
+        try:
+            amount_decimal = Decimal(raw_amount)
+            if not amount_decimal.is_finite() or amount_decimal <= 0 or amount_decimal > Decimal("90000000000000"):
+                raise InvalidOperation
+            amount_decimal = amount_decimal.quantize(Decimal("0.01"))
+            amount_cents = int(amount_decimal * 100)
+        except (InvalidOperation, ValueError):
+            amount_cents = None
+        if not target_raw.isdigit() or amount_cents is None or account_type not in ("current", "savings"):
+            flash("Choose a customer, account type and valid positive amount.", "error")
+            return redirect(url_for("admin_dashboard"))
+        with db_session() as db:
+            db.execute("BEGIN IMMEDIATE")
+            target = db.execute("SELECT id, full_name, email FROM users WHERE id=?", (int(target_raw),)).fetchone()
+            if target is None:
+                db.rollback()
+                flash("That customer account could not be found.", "error")
+                return redirect(url_for("admin_dashboard"))
+            if account_type == "savings":
+                db.execute("INSERT OR IGNORE INTO savings_accounts(user_id,balance_cents) VALUES(?,0)", (target["id"],))
+                db.execute("UPDATE savings_accounts SET balance_cents=balance_cents+? WHERE user_id=?", (amount_cents, target["id"]))
+            else:
+                db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?", (amount_cents, target["id"]))
+            reference = "NX" + secrets.token_hex(7).upper()
+            db.execute(
+                "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
+                (target["id"], amount_cents, reference, "Administrator balance top-up", account_type, utc_now()),
+            )
+            add_notice(db, target["id"], "Account balance updated", f"{money(amount_cents)} was added to your {account_type} account.")
+        flash(f"{money(amount_cents)} added to {target['full_name']}'s {account_type} account.", "success")
+        return redirect(url_for("admin_dashboard"))
+    search = request.args.get("q", "").strip()[:80]
+    with db_session() as db:
+        stats = db.execute("""
+            SELECT COUNT(*) AS customers,
+                   COALESCE(SUM(balance_cents),0) AS current_total
+            FROM users
+        """).fetchone()
+        savings_total = db.execute("SELECT COALESCE(SUM(balance_cents),0) FROM savings_accounts").fetchone()[0]
+        sql = """SELECT u.id,u.full_name,u.email,u.account_number,u.balance_cents,u.created_at,u.is_admin,
+                 COALESCE(sa.balance_cents,0) AS savings_cents
+                 FROM users u LEFT JOIN savings_accounts sa ON sa.user_id=u.id"""
+        params = []
+        if search:
+            sql += " WHERE u.full_name LIKE ? OR u.email LIKE ? OR u.account_number LIKE ?"
+            term = "%" + search + "%"
+            params = [term, term, term]
+        sql += " ORDER BY u.id DESC LIMIT 200"
+        customers = db.execute(sql, params).fetchall()
+        recent = db.execute("""
+            SELECT t.*,u.full_name AS customer_name,u.email AS customer_email
+            FROM transactions t JOIN users u ON u.id=COALESCE(t.receiver_id,t.sender_id)
+            ORDER BY t.id DESC LIMIT 30
+        """).fetchall()
+        admins = db.execute("SELECT email FROM users WHERE is_admin=1 ORDER BY email").fetchall()
+    return render_template("admin_dashboard.html", stats=stats, savings_total=savings_total,
+                           customers=customers, recent=recent, admins=admins, search=search)
 
 
 @app.get("/health")
