@@ -146,10 +146,12 @@
     (function () {
       const greeting = document.querySelector("[data-time-greeting]");
       if (!greeting) return;
-      const hour = new Date().getHours();
+      // Use US Eastern Time for customer greetings and dates, including DST.
+      const now = new Date();
+      const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(now));
       greeting.textContent = hour < 12 ? "Good morning" : (hour < 18 ? "Good afternoon" : "Good evening");
       const date = document.querySelector("[data-local-date]");
-      if (date) date.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+      if (date) date.textContent = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric" }).format(now);
     })();
   </script>
 
