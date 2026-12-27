@@ -1344,3 +1344,31 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  body:not(.boa-body) .mint-value-grid>div{min-height:0;padding:18px}
  body:not(.boa-body) .mint-cta-inner{gap:24px;padding-top:40px;padding-bottom:42px}
 }
+
+
+/* Customer homepage: use full-width stacked dashboard sections */
+.nexora-dashboard{
+  width:min(1440px,calc(100% - 40px));
+  max-width:1440px;
+  padding-left:0;
+  padding-right:0;
+}
+.nexora-dashboard .boa-overview-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  width:100%;
+}
+.nexora-dashboard .boa-monthly,
+.nexora-dashboard .boa-profile-summary{
+  width:100%;
+  min-width:0;
+}
+@media(max-width:680px){
+  .nexora-dashboard{
+    width:calc(100% - 28px);
+    padding-left:0;
+    padding-right:0;
+  }
+  .nexora-dashboard .boa-overview-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+}
