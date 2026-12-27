@@ -408,10 +408,10 @@ def make_account_number(db):
     raise RuntimeError("Could not generate a unique account number")
 
 
-def parse_amount(value):
+def parse_amount(value, maximum=Decimal("1000000")):
     try:
         amount = Decimal(value.strip())
-        if not amount.is_finite() or amount <= 0 or amount > Decimal("1000000"):
+        if not amount.is_finite() or amount <= 0 or amount > maximum:
             return None
         cents = amount.quantize(Decimal("0.01"))
         if cents != amount:
@@ -807,9 +807,10 @@ def features():
     if request.method == "POST":
         action = request.form.get("action", "")
         if action in ("add_funds", "withdraw", "bill_pay"):
-            amount = parse_amount(request.form.get("amount", ""))
+            maximum = Decimal("1000000000") if action == "add_funds" else Decimal("1000000")
+            amount = parse_amount(request.form.get("amount", ""), maximum=maximum)
             if amount is None:
-                flash("Enter a valid amount up to $1,000,000.", "error")
+                flash("Enter a valid amount up to $1,000,000,000." if action == "add_funds" else "Enter a valid amount up to $1,000,000.", "error")
             else:
                 with db_session() as db:
                     db.execute("BEGIN IMMEDIATE")
