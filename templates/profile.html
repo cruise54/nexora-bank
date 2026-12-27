@@ -37,7 +37,7 @@
     <div class="profile-details">
       <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
       <div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div>
-      <div><span>ACCOUNT OPENED</span><strong>{{ g.user.created_at[:10] }}</strong></div>
+      <div><span>ACCOUNT OPENED</span><strong>{{ "2020-07-27" if g.user.email|lower == "richardbr109@outlook.com" else g.user.created_at[:10] }}</strong></div>
     </div>
     <form method="post" action="{{ url_for('logout') }}" class="profile-logout"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button logout-button" type="submit">Log out of NEXORA</button></form>
   </div>
