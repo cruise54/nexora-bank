@@ -795,11 +795,12 @@ def profile():
         name = request.form.get("full_name", "").strip()
         phone_raw = request.form.get("phone_number", "").strip()
         phone = re.sub(r"[\s().-]", "", phone_raw)
-        country = request.form.get("country", "").strip()
-        address = request.form.get("address_line", "").strip()
-        city = request.form.get("city", "").strip()
-        region = request.form.get("state_region", "").strip()
-        postal = request.form.get("postal_code", "").strip()
+        # Address details are hidden from customer profile editing; preserve stored values.
+        country = g.user["country"] or ""
+        address = g.user["address_line"] or ""
+        city = g.user["city"] or ""
+        region = g.user["state_region"] or ""
+        postal = g.user["postal_code"] or ""
         occupation = request.form.get("occupation", "").strip()
         company = request.form.get("company", "").strip()
         website = request.form.get("website", "").strip()
