@@ -1388,7 +1388,7 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   color:#29466f;
   font-variant-numeric:tabular-nums;
 }
-.nexora-dashboard .boa-account-balance{font-size:17px}
+.nexora-dashboard .boa-account-balance{font-size:22px;font-weight:800;letter-spacing:-.45px}
 .nexora-dashboard .boa-account-footer span{font-size:12px}
 .nexora-dashboard .boa-account-footer strong{font-size:16px}
 .nexora-dashboard .nexora-account-footnote{font-size:11px}
@@ -1414,7 +1414,7 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
     letter-spacing:.9px;
     padding-left:46px;
   }
-  .nexora-dashboard .boa-account-balance{font-size:14px}
+  .nexora-dashboard .boa-account-balance{font-size:19px;font-weight:800;letter-spacing:-.35px}
   .nexora-dashboard .boa-account-footer span{font-size:11px}
   .nexora-dashboard .boa-account-footer strong{font-size:14px}
   .nexora-dashboard .boa-quick-section .boa-quick-grid a b{font-size:12px}
