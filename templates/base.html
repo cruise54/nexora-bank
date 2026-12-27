@@ -127,11 +127,18 @@
       toggle.addEventListener("click", function () {
         hidden = !hidden;
         values.forEach(function (value) {
-          value.textContent = hidden ? "••••••••" : value.dataset.privateBalance;
+          value.textContent = hidden ? "*****" : value.dataset.privateBalance;
         });
         toggle.setAttribute("aria-pressed", String(hidden));
         toggle.setAttribute("aria-label", hidden ? "Show account balances" : "Hide account balances");
-        toggle.innerHTML = hidden ? "Show balances <span aria-hidden=\"true\">◉</span>" : "Hide balances <span aria-hidden=\"true\">◎</span>";
+        const icon = toggle.querySelector(".balance-eye-icon");
+        const label = toggle.querySelector(".balance-toggle-label");
+        if (icon) {
+          icon.classList.toggle("is-hidden", hidden);
+          const slash = icon.querySelector(".balance-eye-slash");
+          if (slash) slash.style.display = hidden ? "none" : "";
+        }
+        if (label) label.textContent = hidden ? "Show balances" : "Hide balances";
       });
     })();
   </script>
