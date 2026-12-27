@@ -1191,3 +1191,31 @@ button,a{-webkit-tap-highlight-color:transparent}
  .admin-recent-row{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}
  .admin-recent-row time{grid-column:2/-1;text-align:left}
 }
+
+
+/* Mobile account drawer visibility and scrolling fix */
+@media(max-width:680px){
+  .topbar .account-navigation{
+    box-sizing:border-box;height:100vh;height:100dvh;
+    max-height:100vh;max-height:100dvh;
+    overflow-x:hidden;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .topbar .account-navigation .mobile-nav-heading{
+    display:flex!important;flex:0 0 auto;visibility:visible!important;
+  }
+  .topbar .account-navigation>a,
+  .topbar .account-navigation .nav-form,
+  .topbar .account-navigation .nav-signout,
+  .topbar .account-navigation .mobile-nav-divider{
+    display:flex!important;flex:0 0 auto;
+    visibility:visible!important;opacity:1!important;
+  }
+  .topbar .account-navigation>a{
+    min-height:48px;position:relative;z-index:1;
+  }
+  .topbar .account-navigation .nav-form{width:100%}
+  .topbar .account-navigation .nav-signout{min-height:48px}
+}
