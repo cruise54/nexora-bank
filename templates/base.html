@@ -19,6 +19,7 @@
       <nav id="account-navigation" class="account-navigation">
         <div class="mobile-nav-heading"><span>YOUR ACCOUNT</span><button type="button" class="mobile-nav-close" aria-label="Close navigation" data-menu-close>×</button></div>
         <a href="{{ url_for('dashboard') }}"><span class="nav-item-icon">⌂</span>Dashboard</a>
+        {% if g.user.is_admin %}<a class="admin-nav-link" href="{{ url_for('admin_dashboard') }}"><span class="nav-item-icon">⚙</span>Admin dashboard</a>{% endif %}
         <a href="{{ url_for('profile') }}"><span class="nav-item-icon">◉</span>Profile</a>
         <a href="{{ url_for('virtual_card') }}"><span class="nav-item-icon">▤</span>Virtual card</a>
         <a href="{{ url_for('transfer') }}"><span class="nav-item-icon">⇄</span>Transfer</a>
