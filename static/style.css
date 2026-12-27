@@ -1219,3 +1219,15 @@ button,a{-webkit-tap-highlight-color:transparent}
   .topbar .account-navigation .nav-form{width:100%}
   .topbar .account-navigation .nav-signout{min-height:48px}
 }
+
+
+/* Crisp outlined icons for the account navigation */
+.account-navigation .nav-item-icon svg{
+  width:18px;height:18px;display:block;fill:none;
+  stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+@media(max-width:680px){
+  .account-navigation .nav-item-icon{width:31px;height:31px;flex-basis:31px}
+  .account-navigation .nav-item-icon svg{width:18px;height:18px}
+}
