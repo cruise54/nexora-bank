@@ -1702,3 +1702,11 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  .transaction-receipt-page{max-width:none;margin:0;padding:0}
  .transaction-receipt{max-width:none;border:0;box-shadow:none;border-radius:0;padding:0}
 }
+
+
+/* Clear eye control for showing and hiding account balances */
+.nexora-balance-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:35px}
+.nexora-balance-toggle .balance-eye-icon{display:block;width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nexora-balance-toggle .balance-eye-slash{stroke-width:2}
+.nexora-balance-toggle .balance-toggle-label{margin:0;color:inherit}
+@media(max-width:680px){.nexora-balance-toggle{gap:6px;padding:7px 9px;min-height:33px}.nexora-balance-toggle .balance-eye-icon{width:16px;height:16px;flex-basis:16px}}
