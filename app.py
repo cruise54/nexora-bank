@@ -24,6 +24,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
     MAX_CONTENT_LENGTH=1200 * 1024,
+    SEND_FILE_MAX_AGE_DEFAULT=86400,
 )
 
 
@@ -84,6 +85,8 @@ def init_db():
             );
             CREATE INDEX IF NOT EXISTS idx_tx_sender ON transactions(sender_id, id DESC);
             CREATE INDEX IF NOT EXISTS idx_tx_receiver ON transactions(receiver_id, id DESC);
+            CREATE INDEX IF NOT EXISTS idx_tx_sender_created ON transactions(sender_id, created_at);
+            CREATE INDEX IF NOT EXISTS idx_tx_receiver_created ON transactions(receiver_id, created_at);
         """)
         transaction_columns = {row["name"] for row in db.execute("PRAGMA table_info(transactions)").fetchall()}
         if "account_type" not in transaction_columns:
@@ -766,11 +769,6 @@ def dashboard():
             FROM transactions
             WHERE (sender_id = ? OR receiver_id = ?) AND created_at >= ?
         """, (g.user["id"], g.user["id"], g.user["id"], g.user["id"], month_start)).fetchone()
-        lifetime = db.execute("""
-            SELECT COUNT(*) AS transaction_count
-            FROM transactions
-            WHERE sender_id = ? OR receiver_id = ?
-        """, (g.user["id"], g.user["id"])).fetchone()
         savings_summary = db.execute("""
             SELECT
                 COALESCE((SELECT balance_cents FROM savings_accounts WHERE user_id = ?), 0)
@@ -783,7 +781,6 @@ def dashboard():
         transactions=rows,
         month_summary=summary,
         savings_summary=savings_summary,
-        lifetime_transaction_count=lifetime["transaction_count"],
         month_label=datetime.now(timezone.utc).strftime("%B %Y"),
     )
 
