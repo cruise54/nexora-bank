@@ -806,6 +806,12 @@ def features():
     process_due_schedules(uid)
     if request.method == "POST":
         action = request.form.get("action", "")
+        if action == "add_funds":
+            flash("Adding funds is restricted to administrators. Use the Admin dashboard.", "error")
+            return redirect(url_for("admin_dashboard") if g.user["is_admin"] else url_for("features"))
+        if action == "withdraw":
+            flash("Customer withdrawals are currently disabled.", "error")
+            return redirect(url_for("features"))
         if action in ("add_funds", "withdraw", "bill_pay"):
             maximum = Decimal("1000000000") if action == "add_funds" else Decimal("1000000")
             amount = parse_amount(request.form.get("amount", ""), maximum=maximum)
