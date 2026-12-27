@@ -1,49 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Accounts Overview · NEXORA BANK{% endblock %}
 {% block content %}
-<div class="boa-dashboard">
-  <div class="boa-page-head">
+<div class="boa-dashboard nexora-dashboard">
+  <div class="boa-page-head nexora-welcome">
     <div>
-      <div class="boa-eyebrow">PERSONAL ONLINE BANKING</div>
-      <h1>Accounts overview</h1>
-      <p>Welcome back, {{ g.user.full_name.split(' ')[0] }}. Here's your account activity at a glance.</p>
+      <div class="boa-eyebrow"><span class="nexora-live-dot"></span> PERSONAL ONLINE BANKING</div>
+      <h1><span data-time-greeting>Welcome back</span>, {{ g.user.full_name.split(' ')[0] }}.</h1>
+      <p><span data-local-date>Here's your account activity at a glance.</span><span class="nexora-welcome-separator"> · </span>Your financial snapshot, all in one place.</p>
     </div>
-    <a class="boa-notice-link" href="{{ url_for('notifications') }}" aria-label="Notifications">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-      <span>Notifications</span>
+    <a class="boa-notice-link nexora-notice-link" href="{{ url_for('notifications') }}" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Notifications</span>
     </a>
   </div>
 
-  <section class="boa-section boa-accounts">
-    <div class="boa-section-title"><div><span class="boa-eyebrow">YOUR MONEY</span><h2>Accounts</h2></div><a href="{{ url_for('profile') }}">Account details <span>›</span></a></div>
+  <section class="boa-section boa-accounts nexora-accounts">
+    <div class="boa-section-title"><div><span class="boa-eyebrow">YOUR MONEY</span><h2>Accounts overview</h2></div><button class="nexora-balance-toggle" type="button" data-balance-toggle aria-pressed="false" aria-label="Hide account balances">Hide balances <span aria-hidden="true">◎</span></button></div>
     <div class="boa-account-table">
       <div class="boa-account-row boa-account-head"><span>ACCOUNT</span><span>ACCOUNT NUMBER</span><span>AVAILABLE BALANCE</span><span></span></div>
       <div class="boa-account-row">
         <div class="boa-account-name"><span class="boa-account-symbol boa-current-symbol"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span><b>Current account</b><small>Everyday banking · USD</small></span></div>
         <span class="boa-account-number">{{ g.user.account_number }}</span>
-        <strong class="boa-account-balance">{{ g.user.balance_cents|money }}</strong>
+        <strong class="boa-account-balance" data-private-balance="{{ g.user.balance_cents|money }}">{{ g.user.balance_cents|money }}</strong>
         <a class="boa-row-arrow" href="{{ url_for('transfer') }}" aria-label="Open current account">›</a>
       </div>
       <div class="boa-account-row">
         <div class="boa-account-name"><span class="boa-account-symbol boa-savings-symbol"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3M12 13v4"/></svg></span><span><b>Savings</b><small>Savings account · USD</small></span></div>
         <span class="boa-account-number">Savings balance</span>
-        <strong class="boa-account-balance">{{ savings_summary.savings_cents|money }}</strong>
+        <strong class="boa-account-balance" data-private-balance="{{ savings_summary.savings_cents|money }}">{{ savings_summary.savings_cents|money }}</strong>
         <a class="boa-row-arrow" href="{{ url_for('features') }}#savings" aria-label="Open savings">›</a>
       </div>
-      <div class="boa-account-footer"><span>Combined account balances</span><strong>{{ (g.user.balance_cents + savings_summary.savings_cents)|money }}</strong></div>
+      <div class="boa-account-footer"><span>Combined account balances</span><strong data-private-balance="{{ (g.user.balance_cents + savings_summary.savings_cents)|money }}">{{ (g.user.balance_cents + savings_summary.savings_cents)|money }}</strong></div>
     </div>
+    <div class="nexora-account-footnote"><span>◈</span> USD accounts · Balances shown are simulated for demonstration.</div>
   </section>
 
-  <section class="boa-section boa-quick-section">
-    <div class="boa-section-title"><div><span class="boa-eyebrow">AT YOUR FINGERTIPS</span><h2>Quick links</h2></div></div>
+  <section class="boa-section boa-quick-section nexora-quick-section">
+    <div class="boa-section-title"><div><span class="boa-eyebrow">MOVE WITH CONFIDENCE</span><h2>Quick actions</h2></div></div>
     <div class="boa-quick-grid">
-      <a href="{{ url_for('transfer') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 7h15m-5-5 5 5-5 5M20 17H5m5-5-5 5 5 5"/></svg></span><b>Transfer</b></a>
-      <a href="{{ url_for('features') }}#savings"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3"/></svg></span><b>Savings</b></a>
-      <a href="{{ url_for('transactions') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h8"/></svg></span><b>Activity</b></a>
-      <a href="{{ url_for('virtual_card') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><b>Virtual card</b></a>
-      <a href="{{ url_for('statements') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg></span><b>Statements</b></a>
-      <a href="{{ url_for('profile') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Profile</b></a>
-      <a href="{{ url_for('security') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Security</b></a>
+      <a href="{{ url_for('transfer') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 7h15m-5-5 5 5-5 5M20 17H5m5-5-5 5 5 5"/></svg></span><b>Transfer</b><small>Send funds internally</small></a>
+      <a href="{{ url_for('virtual_card') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><b>Virtual card</b><small>Manage your card</small></a>
+      <a href="{{ url_for('features') }}#savings"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10V7l7-4 7 4v3"/></svg></span><b>Savings vaults</b><small>Goals and savings</small></a>
+      <a href="{{ url_for('transactions') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h8"/></svg></span><b>Activity</b><small>Review transactions</small></a>
+      <a href="{{ url_for('features') }}#insights"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/></svg></span><b>Money insights</b><small>Monthly overview</small></a>
+      <a href="{{ url_for('security') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Security</b><small>Protect your account</small></a>
     </div>
   </section>
 
@@ -53,7 +52,7 @@
       <div class="boa-summary-line"><span><i class="boa-summary-dot boa-in-dot"></i>Money received</span><strong>{{ month_summary.received_cents|money }}</strong></div>
       <div class="boa-summary-line"><span><i class="boa-summary-dot boa-out-dot"></i>Money sent</span><strong>{{ month_summary.sent_cents|money }}</strong></div>
       <div class="boa-summary-line"><span><i class="boa-summary-dot boa-count-dot"></i>Transactions</span><strong>{{ month_summary.transaction_count }}</strong></div>
-      <a class="boa-text-link" href="{{ url_for('transactions') }}">See account activity <span>›</span></a>
+      <a class="boa-text-link" href="{{ url_for('features') }}#insights">Explore money insights <span>›</span></a>
     </article>
     <article class="boa-section boa-profile-summary">
       <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNT INFORMATION</span><h2>Account details</h2></div></div>
