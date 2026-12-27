@@ -758,6 +758,27 @@ def transactions():
     return render_template("transactions.html", transactions=rows, search=search, kind=kind, current_balance=g.user["balance_cents"], savings_balance=savings, today=date.today().isoformat())
 
 
+@app.get("/transactions/<int:transaction_id>")
+@login_required
+def transaction_receipt(transaction_id):
+    # A customer may only view a transaction involving their own account.
+    with db_session() as db:
+        tx = db.execute("""
+            SELECT t.*,
+                   s.full_name AS sender_name, s.account_number AS sender_account,
+                   r.full_name AS receiver_name, r.account_number AS receiver_account
+            FROM transactions t
+            LEFT JOIN users s ON s.id=t.sender_id
+            LEFT JOIN users r ON r.id=t.receiver_id
+            WHERE t.id=? AND (t.sender_id=? OR t.receiver_id=?)
+        """, (transaction_id, g.user["id"], g.user["id"])).fetchone()
+    if tx is None:
+        flash("That transaction could not be found in your account activity.", "error")
+        return redirect(url_for("transactions"))
+    incoming = tx["receiver_id"] == g.user["id"]
+    return render_template("transaction_receipt.html", tx=tx, incoming=incoming)
+
+
 
 def add_notice(db, user_id, title, body):
     db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
