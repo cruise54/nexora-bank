@@ -326,7 +326,7 @@ def init_db():
                 ("2026-03-10T14:35:00+00:00", "Business operating expenses", "current", "out", 43400000),
                 ("2026-06-20T09:50:00+00:00", "Transfer to savings", "current", "out", 300000000),
                 ("2026-06-20T09:50:00+00:00", "Transfer from current account", "savings", "in", 300000000),
-                ("2026-06-28T12:10:00+00:00", "Grocery shopping", "current", "out", 98000),
+                ("2026-08-11T12:10:00+00:00", "Grocery shopping", "current", "out", 98000),
                 ("2026-07-01T09:00:00+00:00", "Wholesale timber customer settlement", "current", "in", 4250000),
                 ("2026-07-01T16:20:00+00:00", "Lumber yard transport and loading", "current", "out", 4250000),
                 ("2026-07-03T10:15:00+00:00", "Oak and cedar supply contract", "current", "in", 6850000),
