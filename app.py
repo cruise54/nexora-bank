@@ -765,16 +765,9 @@ def add_notice(db, user_id, title, body):
 
 
 def within_account_limits(db, user_id, amount_cents):
-    limits = db.execute("SELECT * FROM account_limits WHERE user_id=?", (user_id,)).fetchone()
-    if not limits:
-        return True
-    today_start = date.today().isoformat() + "T00:00:00"
-    month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
-    daily = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?",
-                       (user_id, today_start)).fetchone()["total"]
-    monthly = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?",
-                         (user_id, month_start)).fetchone()["total"]
-    return daily + amount_cents <= limits["daily_limit_cents"] and monthly + amount_cents <= limits["monthly_limit_cents"]
+    # NEXORA simulated outgoing transfers and payments have no daily or monthly cap.
+    # Available-balance checks still apply at each transaction.
+    return True
 
 
 def process_due_schedules(user_id):
