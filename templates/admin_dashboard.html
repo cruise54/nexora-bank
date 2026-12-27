@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · NEXORA BANK{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-kicker">NEXORA BANK · CONTROL CENTRE</span>
+      <h1>Admin dashboard</h1>
+      <p>Manage customer accounts and simulated account balances.</p>
+    </div>
+    <span class="admin-access-pill">Administrator access</span>
+  </header>
+
+  <section class="admin-stats">
+    <article><span>Total customer accounts</span><strong>{{ stats.customers }}</strong><small>Registered accounts</small></article>
+    <article><span>Current account balances</span><strong>{{ stats.current_total|money }}</strong><small>Combined current balances</small></article>
+    <article><span>Savings account balances</span><strong>{{ savings_total|money }}</strong><small>Combined savings balances</small></article>
+  </section>
+
+  <section class="admin-panel">
+    <div class="admin-panel-head">
+      <div><span class="admin-kicker">CUSTOMER MANAGEMENT</span><h2>Customer accounts</h2></div>
+      <form class="admin-search" method="get" action="{{ url_for('admin_dashboard') }}">
+        <input type="search" name="q" value="{{ search }}" placeholder="Search name, email or account">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Customer</th><th>Account number</th><th>Current</th><th>Savings</th><th>Access</th><th>Top up account</th></tr></thead>
+        <tbody>
+        {% for customer in customers %}
+          <tr>
+            <td><b>{{ customer.full_name }}</b><small>{{ customer.email }}</small></td>
+            <td class="admin-account-number">{{ customer.account_number }}</td>
+            <td class="admin-money">{{ customer.balance_cents|money }}</td>
+            <td class="admin-money">{{ customer.savings_cents|money }}</td>
+            <td>{% if customer.is_admin %}<span class="admin-role">Admin</span>{% else %}<span class="admin-customer-role">Customer</span>{% endif %}</td>
+            <td>
+              <form class="admin-topup-form" method="post" action="{{ url_for('admin_dashboard') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="user_id" value="{{ customer.id }}">
+                <select name="account_type" aria-label="Account to top up">
+                  <option value="current">Current</option><option value="savings">Savings</option>
+                </select>
+                <div class="admin-amount-control"><span>$</span><input type="number" name="amount" min="0.01" step="0.01" placeholder="Amount" required></div>
+                <button type="submit">Add funds</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="admin-empty">No customer accounts match your search.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-table-note">Showing up to 200 accounts. Each top-up is recorded in the customer's transaction history and a notification is added to their account.</p>
+  </section>
+
+  <section class="admin-panel admin-lower-panel">
+    <div class="admin-panel-head"><div><span class="admin-kicker">AUDIT TRAIL</span><h2>Recent account activity</h2></div></div>
+    <div class="admin-recent-list">
+      {% for tx in recent %}
+        <div class="admin-recent-row">
+          <span class="admin-recent-icon">↗</span>
+          <span class="admin-recent-copy"><b>{{ tx.customer_name }}</b><small>{{ tx.description }} · {{ tx.customer_email }}</small></span>
+          <strong>{{ tx.amount_cents|money }}</strong>
+          <time>{{ tx.created_at[:10] }}</time>
+        </div>
+      {% else %}
+        <p class="admin-empty">No transactions have been recorded yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="admin-panel admin-access-panel">
+    <div><span class="admin-kicker">AUTHORIZED ADMINS</span><h2>Administrator accounts</h2><p>Only these approved accounts receive access to this control centre.</p></div>
+    <div class="admin-admin-list">{% for item in admins %}<span>{{ item.email }}</span>{% endfor %}</div>
+  </section>
+  <p class="admin-simulation-note">NEXORA BANK is a simulated banking project. All balances and transactions shown here are fictional and do not represent real funds or banking services.</p>
+</div>
+{% endblock %}
