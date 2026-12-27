@@ -1274,3 +1274,73 @@ button,a{-webkit-tap-highlight-color:transparent}
  .nexora-quick-section .boa-quick-grid a{min-height:94px;padding:12px 10px}
 }
 @media(prefers-reduced-motion:reduce){.nexora-quick-section .boa-quick-grid a{transition:none}}
+
+/* Public homepage: restore the fuller, wider editorial layout */
+body:not(.boa-body) .topbar{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:30}
+body:not(.boa-body) .mint-hero{width:min(100%,1320px);max-width:1320px;min-height:640px;padding:86px clamp(26px,5vw,70px) 78px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,72px)}
+body:not(.boa-body) .mint-hero-copy{max-width:610px}
+body:not(.boa-body) .mint-hero h1{font-size:clamp(50px,5.6vw,74px);line-height:1.04;letter-spacing:-3.5px}
+body:not(.boa-body) .mint-hero .hero-lead{max-width:550px;font-size:16px;line-height:1.9}
+body:not(.boa-body) .mint-hero-visual{height:500px}
+body:not(.boa-body) .mint-account-card{width:min(440px,92%);height:265px;padding:31px 34px}
+body:not(.boa-body) .mint-card-balance{font-size:41px}
+body:not(.boa-body) .mint-activity-float{right:1%;bottom:42px;padding:16px 18px}
+body:not(.boa-body) .section-shell{max-width:1240px;padding-left:clamp(24px,4vw,52px);padding-right:clamp(24px,4vw,52px)}
+body:not(.boa-body) .mint-intro{padding-top:82px;padding-bottom:85px}
+body:not(.boa-body) .mint-intro h2,body:not(.boa-body) .mint-benefits h2,body:not(.boa-body) .mint-industries h2{font-size:clamp(39px,4vw,48px)}
+body:not(.boa-body) .mint-services{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(55px,8vw,110px);padding-top:60px;padding-bottom:88px}
+body:not(.boa-body) .mint-service-art,body:not(.boa-body) .mint-transfer-art{min-height:365px}
+body:not(.boa-body) .mint-security-band{max-width:1136px;margin-left:auto;margin-right:auto;padding:28px 32px}
+body:not(.boa-body) .mint-benefits{padding:88px 0 94px}
+body:not(.boa-body) .mint-benefit-grid{gap:22px}
+body:not(.boa-body) .mint-benefit-grid article{padding:29px 26px;min-height:190px}
+body:not(.boa-body) .nx-insight-section{padding-top:88px;padding-bottom:88px}
+body:not(.boa-body) .nx-insight-board{min-height:350px}
+body:not(.boa-body) .nx-insight-main{padding:32px 34px}
+body:not(.boa-body) .nx-insight-side{padding:30px 28px}
+body:not(.boa-body) .mint-industries{padding-top:88px;padding-bottom:96px}
+body:not(.boa-body) .mint-value-grid{gap:20px}
+body:not(.boa-body) .mint-value-grid>div{padding:27px 25px;min-height:125px}
+body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
+@media(max-width:900px){
+ body:not(.boa-body) .mint-hero{min-height:570px;padding:66px 28px 58px;gap:20px}
+ body:not(.boa-body) .mint-hero h1{font-size:clamp(43px,6vw,58px)}
+ body:not(.boa-body) .mint-hero-visual{height:400px}
+ body:not(.boa-body) .mint-account-card{height:225px;padding:25px}
+ body:not(.boa-body) .mint-card-balance{font-size:34px}
+ body:not(.boa-body) .mint-services{gap:38px}
+ body:not(.boa-body) .mint-service-art,body:not(.boa-body) .mint-transfer-art{min-height:320px}
+}
+@media(max-width:680px){
+ body:not(.boa-body) .mint-hero{width:100%;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:48px 20px 38px}
+ body:not(.boa-body) .mint-hero-copy{width:100%;max-width:none}
+ body:not(.boa-body) .mint-hero h1{font-size:clamp(39px,10vw,49px);line-height:1.06;letter-spacing:-2.2px;margin:17px 0}
+ body:not(.boa-body) .mint-hero .hero-lead{font-size:13px;line-height:1.75;max-width:100%}
+ body:not(.boa-body) .hero-actions{flex-wrap:wrap;margin-top:22px}
+ body:not(.boa-body) .trust-row{gap:10px 15px;margin-top:23px;font-size:9px}
+ body:not(.boa-body) .mint-hero-visual{width:100%;height:310px;margin:0;overflow:visible}
+ body:not(.boa-body) .mint-account-card{width:min(330px,88%);height:196px;padding:21px 22px;border-radius:15px}
+ body:not(.boa-body) .mint-card-label{margin-top:24px;font-size:7px}
+ body:not(.boa-body) .mint-card-balance{font-size:30px}
+ body:not(.boa-body) .mint-card-bottom{left:22px;right:22px;bottom:19px}
+ body:not(.boa-body) .mint-activity-float{right:0;bottom:9px;padding:10px 11px;gap:7px;max-width:245px}
+ body:not(.boa-body) .mint-activity-float strong{font-size:9px}
+ body:not(.boa-body) .section-shell{padding-left:20px;padding-right:20px}
+ body:not(.boa-body) .mint-intro{padding-top:56px;padding-bottom:55px}
+ body:not(.boa-body) .mint-intro h2,body:not(.boa-body) .mint-benefits h2,body:not(.boa-body) .mint-industries h2{font-size:31px;letter-spacing:-1px}
+ body:not(.boa-body) .mint-services{display:flex;flex-direction:column;gap:26px;padding-top:26px;padding-bottom:48px}
+ body:not(.boa-body) .mint-services-reverse{flex-direction:column}
+ body:not(.boa-body) .mint-service-visual,body:not(.boa-body) .mint-service-copy{width:100%;min-width:0}
+ body:not(.boa-body) .mint-service-art,body:not(.boa-body) .mint-transfer-art{width:100%;min-height:285px;height:285px}
+ body:not(.boa-body) .mint-service-copy h2{font-size:30px}
+ body:not(.boa-body) .mint-security-band{margin:0 16px 32px;padding:17px 15px}
+ body:not(.boa-body) .mint-benefits{padding:55px 0 60px}
+ body:not(.boa-body) .mint-benefit-grid{grid-template-columns:1fr;gap:11px}
+ body:not(.boa-body) .mint-benefit-grid article{min-height:0;padding:20px}
+ body:not(.boa-body) .nx-insight-section{padding-top:55px;padding-bottom:55px}
+ body:not(.boa-body) .nx-insight-board{min-height:0}
+ body:not(.boa-body) .mint-industries{padding-top:58px;padding-bottom:60px}
+ body:not(.boa-body) .mint-value-grid{grid-template-columns:1fr;gap:10px;margin-top:25px}
+ body:not(.boa-body) .mint-value-grid>div{min-height:0;padding:18px}
+ body:not(.boa-body) .mint-cta-inner{gap:24px;padding-top:40px;padding-bottom:42px}
+}
