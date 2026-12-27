@@ -293,6 +293,125 @@ def init_db():
                 (history_seed_key, admin["id"], current_credit + savings_credit, utc_now()),
             )
 
+        # One-time simulated business account setup and reconciled transaction history.
+        # All activity is illustrative and does not represent real banking transactions.
+        richard = db.execute(
+            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
+            ("richardbr109@outlook.com",),
+        ).fetchone()
+        richard_seed_key = "nexora-richardbr109-history-through-2026-08-12-v1"
+        if richard and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (richard_seed_key,)
+        ).fetchone():
+            # The supplied business ledger nets to $1,200,000 current and $4,000,000 savings.
+            richard_history = [
+                ("2020-08-03T09:10:00+00:00", "Timber sales payment", "current", "in", 8000000),
+                ("2020-10-15T11:25:00+00:00", "Lumber customer payment", "current", "in", 12000000),
+                ("2021-02-10T13:40:00+00:00", "Grocery shopping", "current", "out", 45000),
+                ("2021-04-20T10:05:00+00:00", "Timber supply contract", "current", "in", 35000000),
+                ("2021-06-02T15:15:00+00:00", "Timber supplier payment", "current", "out", 11000000),
+                ("2022-01-12T09:35:00+00:00", "Lumber sales proceeds", "current", "in", 50000000),
+                ("2022-03-04T17:20:00+00:00", "Supermarket purchase", "current", "out", 82000),
+                ("2022-08-19T08:45:00+00:00", "Staff salaries", "current", "out", 4500000),
+                ("2023-05-06T12:30:00+00:00", "Major lumber contract", "current", "in", 90000000),
+                ("2023-06-10T14:10:00+00:00", "Fuel and transportation", "current", "out", 1850000),
+                ("2024-02-18T10:55:00+00:00", "Timber sales proceeds", "current", "in", 120000000),
+                ("2024-04-02T16:05:00+00:00", "Supplier settlement", "current", "out", 28000000),
+                ("2024-12-15T13:25:00+00:00", "Grocery shopping", "current", "out", 125000),
+                ("2025-03-12T09:40:00+00:00", "Commercial timber contract", "current", "in", 150000000),
+                ("2025-04-01T15:30:00+00:00", "Business operating expenses", "current", "out", 31000000),
+                ("2025-10-10T10:20:00+00:00", "Transfer to savings", "current", "out", 100000000),
+                ("2025-10-10T10:20:00+00:00", "Transfer from current account", "savings", "in", 100000000),
+                ("2026-02-07T11:15:00+00:00", "Large lumber sales payment", "current", "in", 180000000),
+                ("2026-03-10T14:35:00+00:00", "Business operating expenses", "current", "out", 43400000),
+                ("2026-06-20T09:50:00+00:00", "Transfer to savings", "current", "out", 300000000),
+                ("2026-06-20T09:50:00+00:00", "Transfer from current account", "savings", "in", 300000000),
+                ("2026-06-28T12:10:00+00:00", "Grocery shopping", "current", "out", 98000),
+                ("2026-07-01T09:00:00+00:00", "Wholesale timber customer settlement", "current", "in", 4250000),
+                ("2026-07-01T16:20:00+00:00", "Lumber yard transport and loading", "current", "out", 4250000),
+                ("2026-07-03T10:15:00+00:00", "Oak and cedar supply contract", "current", "in", 6850000),
+                ("2026-07-03T15:45:00+00:00", "Warehouse handling and delivery", "current", "out", 6850000),
+                ("2026-07-05T08:50:00+00:00", "Commercial timber invoice payment", "current", "in", 5200000),
+                ("2026-07-05T17:10:00+00:00", "Supplier materials settlement", "current", "out", 5200000),
+                ("2026-07-07T11:30:00+00:00", "Lumber wholesale order payment", "current", "in", 7350000),
+                ("2026-07-07T16:55:00+00:00", "Diesel and fleet maintenance", "current", "out", 7350000),
+                ("2026-07-09T09:25:00+00:00", "Timber export contract installment", "current", "in", 8100000),
+                ("2026-07-09T14:40:00+00:00", "Export packing and freight", "current", "out", 8100000),
+                ("2026-07-11T10:05:00+00:00", "Repeat customer lumber order", "current", "in", 3950000),
+                ("2026-07-11T16:30:00+00:00", "Staff wages and site expenses", "current", "out", 3950000),
+                ("2026-07-13T09:45:00+00:00", "Timber processing contract", "current", "in", 9200000),
+                ("2026-07-13T15:25:00+00:00", "Equipment servicing and repairs", "current", "out", 9200000),
+                ("2026-07-15T10:35:00+00:00", "Bulk hardwood sales proceeds", "current", "in", 5750000),
+                ("2026-07-15T17:05:00+00:00", "Wholesale stock replenishment", "current", "out", 5750000),
+                ("2026-07-17T08:40:00+00:00", "Building materials customer payment", "current", "in", 6450000),
+                ("2026-07-17T14:50:00+00:00", "Fuel and intercity delivery costs", "current", "out", 6450000),
+                ("2026-07-19T11:20:00+00:00", "Timber supply agreement payment", "current", "in", 7800000),
+                ("2026-07-19T16:15:00+00:00", "Supplier invoice and handling fees", "current", "out", 7800000),
+                ("2026-07-21T09:15:00+00:00", "Lumber distributor payment", "current", "in", 4650000),
+                ("2026-07-21T15:40:00+00:00", "Warehouse rent and utilities", "current", "out", 4650000),
+                ("2026-07-23T10:50:00+00:00", "Timber contract milestone payment", "current", "in", 8800000),
+                ("2026-07-23T17:25:00+00:00", "Machinery rental and logistics", "current", "out", 8800000),
+                ("2026-07-25T09:35:00+00:00", "Repeat wholesale customer payment", "current", "in", 5350000),
+                ("2026-07-25T16:45:00+00:00", "Payroll and staff allowances", "current", "out", 5350000),
+                ("2026-07-27T11:05:00+00:00", "Timber sales invoice settlement", "current", "in", 7600000),
+                ("2026-07-27T15:55:00+00:00", "Transport contractor settlement", "current", "out", 7600000),
+                ("2026-07-29T08:55:00+00:00", "Commercial lumber order proceeds", "current", "in", 4950000),
+                ("2026-07-29T14:30:00+00:00", "Packaging and warehouse supplies", "current", "out", 4950000),
+                ("2026-07-31T10:25:00+00:00", "Timber customer contract payment", "current", "in", 8450000),
+                ("2026-07-31T16:10:00+00:00", "Fleet fuel and vehicle servicing", "current", "out", 8450000),
+                ("2026-08-02T09:40:00+00:00", "Lumber sales balance received", "current", "in", 6100000),
+                ("2026-08-02T15:35:00+00:00", "Supplier account settlement", "current", "out", 6100000),
+                ("2026-08-04T11:15:00+00:00", "Hardwood supply contract payment", "current", "in", 8950000),
+                ("2026-08-04T17:00:00+00:00", "Delivery fleet and loading expenses", "current", "out", 8950000),
+                ("2026-08-06T09:20:00+00:00", "Wholesale timber invoice proceeds", "current", "in", 5650000),
+                ("2026-08-06T15:50:00+00:00", "Staff payroll and operating costs", "current", "out", 5650000),
+                ("2026-08-08T10:45:00+00:00", "Lumber customer contract installment", "current", "in", 8250000),
+                ("2026-08-08T16:25:00+00:00", "Timber processing and freight charges", "current", "out", 8250000),
+                ("2026-08-10T09:30:00+00:00", "Final summer timber sales payment", "current", "in", 6950000),
+                ("2026-08-10T15:15:00+00:00", "Warehouse and supplier operating costs", "current", "out", 6950000),
+                ("2026-08-12T10:00:00+00:00", "August lumber contract settlement", "current", "in", 9150000),
+                ("2026-08-12T16:10:00+00:00", "August transport and staff expenses", "current", "out", 9150000),
+            ]
+            # Additional paired savings activity keeps the savings ledger net unchanged.
+            savings_pairs = [
+                ("2026-07-02T09:10:00+00:00", "Savings interest credit", "Savings reserve transfer", 2500000),
+                ("2026-07-06T10:20:00+00:00", "Savings interest credit", "Business reserve allocation", 3250000),
+                ("2026-07-10T11:30:00+00:00", "Savings reserve credit", "Reserve allocation", 4000000),
+                ("2026-07-14T09:45:00+00:00", "Savings interest credit", "Planned equipment reserve", 2750000),
+                ("2026-07-18T13:05:00+00:00", "Savings reserve credit", "Business contingency allocation", 3500000),
+                ("2026-07-22T10:15:00+00:00", "Savings interest credit", "Timber stock reserve allocation", 4250000),
+                ("2026-07-26T09:35:00+00:00", "Savings reserve credit", "Seasonal operating reserve", 3000000),
+                ("2026-07-30T14:10:00+00:00", "Savings interest credit", "Warehouse reserve allocation", 3750000),
+                ("2026-08-03T09:25:00+00:00", "Savings reserve credit", "Equipment reserve transfer", 4500000),
+                ("2026-08-06T15:00:00+00:00", "Savings interest credit", "Supplier contingency reserve", 3250000),
+                ("2026-08-09T10:40:00+00:00", "Savings reserve credit", "Business reserve allocation", 4000000),
+                ("2026-08-12T12:20:00+00:00", "Savings interest credit", "Long-term timber reserve", 4750000),
+            ]
+            for created_at, description, account_type, direction, amount_cents in richard_history:
+                sender_id = richard["id"] if direction == "out" else None
+                receiver_id = richard["id"] if direction == "in" else None
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(?,?,?,?,?,?,?)",
+                    (sender_id, receiver_id, amount_cents, "NX" + secrets.token_hex(7).upper(), description, account_type, created_at),
+                )
+            for created_at, credit_description, debit_description, amount_cents in savings_pairs:
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
+                    (richard["id"], amount_cents, "NX" + secrets.token_hex(7).upper(), credit_description, "savings", created_at),
+                )
+                db.execute(
+                    "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(?,?,?,?,?,?,?)",
+                    (richard["id"], None, amount_cents, "NX" + secrets.token_hex(7).upper(), debit_description, "savings", created_at),
+                )
+            # Set exact requested closing balances; history above is balanced to these totals.
+            db.execute("UPDATE users SET balance_cents=? WHERE id=?", (120000000, richard["id"]))
+            db.execute("INSERT OR IGNORE INTO savings_accounts(user_id,balance_cents) VALUES(?,0)", (richard["id"],))
+            db.execute("UPDATE savings_accounts SET balance_cents=? WHERE user_id=?", (400000000, richard["id"]))
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,?,?)",
+                (richard_seed_key, richard["id"], 520000000, utc_now()),
+            )
+
         db.executescript("""
             CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
