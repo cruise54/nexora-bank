@@ -1625,3 +1625,80 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  .nexora-copy-account{min-height:25px;padding:4px 7px;font-size:9px}
  .nexora-detail-copy{gap:7px}
 }
+
+
+/* NEXORA transaction detail, receipt and responsive refinements */
+.transaction-open-link,.dashboard-receipt-link{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;
+  color:#315ee8;font-size:10px;font-weight:700;text-decoration:none;
+}
+.transaction-open-link:hover,.dashboard-receipt-link:hover{text-decoration:underline;color:#1d3fae}
+.activity-row{align-items:center}
+.activity-main{min-width:0}
+.activity-main small{overflow-wrap:anywhere}
+.transaction-receipt-page{max-width:820px;margin:38px auto 64px;padding:0 22px}
+.transaction-receipt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.transaction-back-link{color:#52627d;text-decoration:none;font-size:11px;font-weight:700}
+.transaction-back-link:hover{color:#315ee8}
+.transaction-receipt{max-width:650px;margin:0 auto;background:#fff;border:1px solid #e7ebf2;border-radius:18px;box-shadow:0 18px 55px #1427460d;padding:30px 34px}
+.receipt-brand{display:flex;align-items:center;gap:11px;padding-bottom:23px;border-bottom:1px solid #edf0f5}
+.receipt-brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#101c35,#29466f);color:#fff;font:800 21px Manrope}
+.receipt-brand>span:nth-child(2){display:grid;gap:3px}
+.receipt-brand>span:nth-child(2) b{font:800 14px Manrope;letter-spacing:1px;color:#142342}
+.receipt-brand>span:nth-child(2) small{font-size:8px;letter-spacing:1.4px;color:#8792a5}
+.receipt-status{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:20px;background:#eaf7f1;color:#16704e;font-size:9px;font-weight:800}
+.receipt-status i{width:6px;height:6px;border-radius:50%;background:#20a477}
+.receipt-amount-block{text-align:center;padding:34px 12px 29px}
+.receipt-amount-block>span,.receipt-amount-block>small{display:block;color:#8994a6;font-size:9px;font-weight:700;letter-spacing:1.2px}
+.receipt-amount-block>strong{display:block;margin:10px 0 7px;font:800 clamp(30px,6vw,39px)/1.15 Manrope;letter-spacing:-1.3px;color:#9d4a52;font-variant-numeric:tabular-nums}
+.receipt-amount-block>strong.receipt-positive{color:#21815b}
+.receipt-amount-block>small{font-size:10px;letter-spacing:0;font-weight:500}
+.receipt-divider{height:1px;background:#edf0f5}
+.receipt-details{display:grid;gap:0;padding:10px 0}
+.receipt-details>div{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:12px 0;border-bottom:1px solid #f0f2f6}
+.receipt-details>div:last-child{border-bottom:0}
+.receipt-details>div>span{flex:0 0 39%;color:#8792a5;font-size:10px}
+.receipt-details>div>b{max-width:61%;color:#263650;font-size:10px;text-align:right;overflow-wrap:anywhere}
+.receipt-details .receipt-reference{font-variant-numeric:tabular-nums;letter-spacing:.45px}
+.receipt-footer{display:flex;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid #edf0f5;color:#8a95a6;font-size:9px}
+.receipt-footer b{color:#344966;letter-spacing:1px}
+.receipt-help{max-width:650px;margin:13px auto 0;color:#8a95a6;font-size:10px;line-height:1.6;text-align:center}
+.nexora-security-page .feature-heading{align-items:center}
+.nexora-security-page .feature-card{padding:23px}
+.security-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.security-symbol{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:11px;background:#edf2fa;color:#29466f;font-size:19px;font-weight:800}
+.security-card-heading h2{margin:0 0 4px}
+.security-card-heading p{margin:0;color:#8490a4;font-size:10px;line-height:1.55}
+.security-password-guidance{margin:0;color:#8792a5;font-size:9px;line-height:1.6}
+.security-profile-card .profile-completion{margin:26px 0 20px}
+.security-profile-card .profile-completion>strong{font:800 34px Manrope;color:#172747}
+.security-note{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:15px 17px;border:1px solid #e7ebf2;border-radius:11px;background:#f8fafd;color:#728097}
+.security-note>span{font-size:18px;color:#b18d4e}
+.security-note p{margin:0;font-size:10px;line-height:1.7}
+.security-note b{color:#293b59}
+@media(max-width:680px){
+ .transaction-receipt-page{margin:25px auto 42px;padding:0 13px}
+ .transaction-receipt-top{align-items:stretch}
+ .receipt-print-button{font-size:10px;padding:9px 10px}
+ .transaction-receipt{padding:21px 16px;border-radius:13px}
+ .receipt-brand{padding-bottom:17px}
+ .receipt-details>div{gap:10px;padding:11px 0}
+ .receipt-details>div>span{flex-basis:38%;font-size:9px}
+ .receipt-details>div>b{max-width:62%;font-size:9px}
+ .receipt-footer{font-size:8px}
+ .nexora-security-page{margin-top:25px}
+ .nexora-security-page .feature-heading{align-items:flex-start;flex-direction:column}
+ .nexora-security-page .feature-grid{grid-template-columns:1fr}
+ .nexora-security-page .feature-card{padding:17px}
+ .dashboard-receipt-link{font-size:9px}
+}
+@media print{
+ @page{size:auto;margin:14mm}
+ body{background:#fff!important}
+ body>*{visibility:hidden!important}
+ main,.transaction-receipt-page,.transaction-receipt{visibility:visible!important}
+ .topbar,footer,.flash-wrap,.transaction-receipt-top,.receipt-help{display:none!important}
+ main{position:absolute!important;inset:0!important;width:100%!important}
+ .transaction-receipt-page{max-width:none;margin:0;padding:0}
+ .transaction-receipt{max-width:none;border:0;box-shadow:none;border-radius:0;padding:0}
+}
