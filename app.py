@@ -1088,7 +1088,7 @@ def admin_dashboard():
         raw_amount = request.form.get("amount", "").strip().replace(",", "").replace("$", "")
         try:
             amount_decimal = Decimal(raw_amount)
-            if not amount_decimal.is_finite() or amount_decimal <= 0 or amount_decimal > Decimal("90000000000000"):
+            if not amount_decimal.is_finite() or amount_decimal <= 0 or amount_decimal > Decimal("1000000000"):
                 raise InvalidOperation
             amount_decimal = amount_decimal.quantize(Decimal("0.01"))
             amount_cents = int(amount_decimal * 100)
