@@ -1239,7 +1239,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .brand{letter-spacing:.65px}
 .nexora-dashboard{max-width:1160px;margin:0 auto;padding:0 24px 55px}
 .nexora-welcome{max-width:none;margin:42px 0 25px;padding:0;align-items:center}
-.nexora-welcome h1{font:800 clamp(26px,3vw,34px)/1.2 Manrope,sans-serif;letter-spacing:-1.2px;color:var(--navy);margin:11px 0 7px}
+.nexora-welcome h1{font:500 clamp(22px,2.6vw,29px)/1.2 Manrope,sans-serif;letter-spacing:-1.2px;color:var(--navy);margin:11px 0 7px}
 .nexora-welcome p{margin:0;color:#778197;font-size:12px;line-height:1.7}
 .nexora-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#20a477;margin-right:7px;box-shadow:0 0 0 4px #20a47716}
 .nexora-notice-link{border:1px solid #e7ebf2;border-radius:9px;padding:10px 13px;background:#fff}
@@ -1263,7 +1263,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(max-width:680px){
  .nexora-dashboard{padding:0 16px 38px}
  .nexora-welcome{margin:28px 0 19px;gap:12px}
- .nexora-welcome h1{font-size:25px;letter-spacing:-.8px}
+ .nexora-welcome h1{font-size:21px;font-weight:500;letter-spacing:-.5px}
  .nexora-welcome p{font-size:10px}
  .nexora-welcome-separator{display:none}
  .nexora-notice-link{padding:9px 10px}
@@ -1388,7 +1388,7 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   color:#29466f;
   font-variant-numeric:tabular-nums;
 }
-.nexora-dashboard .boa-account-balance{font-size:22px;font-weight:800;letter-spacing:-.45px}
+.nexora-dashboard .boa-account-balance{font-size:26px;font-weight:900;letter-spacing:-.6px}
 .nexora-dashboard .boa-account-footer span{font-size:12px}
 .nexora-dashboard .boa-account-footer strong{font-size:16px}
 .nexora-dashboard .nexora-account-footnote{font-size:11px}
@@ -1414,7 +1414,7 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
     letter-spacing:.9px;
     padding-left:46px;
   }
-  .nexora-dashboard .boa-account-balance{font-size:19px;font-weight:800;letter-spacing:-.35px}
+  .nexora-dashboard .boa-account-balance{font-size:23px;font-weight:900;letter-spacing:-.5px}
   .nexora-dashboard .boa-account-footer span{font-size:11px}
   .nexora-dashboard .boa-account-footer strong{font-size:14px}
   .nexora-dashboard .boa-quick-section .boa-quick-grid a b{font-size:12px}
