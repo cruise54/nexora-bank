@@ -586,6 +586,11 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 @app.before_request
 def protect_posts():
     if request.method == "POST":
+        # Login creates a fresh authenticated session. Do not reject the
+        # sign-in attempt because a pre-authentication CSRF cookie is stale
+        # or unavailable; keep CSRF validation on all other POST actions.
+        if request.endpoint == "login":
+            return
         sent = request.form.get("_csrf", "")
         expected = session.get("_csrf", "")
         if not sent or not expected or not secrets.compare_digest(sent, expected):
