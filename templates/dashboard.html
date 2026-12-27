@@ -1,32 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Accounts Overview · NEXORA BANK
-<script>
-(function(){
-  document.querySelectorAll('[data-copy-account]').forEach(function(button){
-    button.addEventListener('click', async function(){
-      const number = button.getAttribute('data-copy-account') || '';
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(number);
-        } else {
-          const field = document.createElement('textarea');
-          field.value = number; field.setAttribute('readonly','');
-          field.style.position = 'fixed'; field.style.opacity = '0';
-          document.body.appendChild(field); field.select();
-          const copied = document.execCommand('copy'); field.remove();
-          if (!copied) throw new Error('Copy unavailable');
-        }
-        const label = button.querySelector('span');
-        if (label) { label.textContent = 'Copied'; setTimeout(function(){ label.textContent = 'Copy'; }, 1600); }
-      } catch (error) {
-        const label = button.querySelector('span');
-        if (label) { label.textContent = 'Select number'; setTimeout(function(){ label.textContent = 'Copy'; }, 1800); }
-      }
-    });
-  });
-})();
-</script>
-{% endblock %}
+{% block title %}Accounts Overview · NEXORA BANK{% endblock %}
 {% block content %}
 <div class="boa-dashboard nexora-dashboard">
   <div class="boa-page-head nexora-welcome">
@@ -98,7 +71,7 @@
         <div class="boa-activity-head"><span>DESCRIPTION</span><span>DATE</span><span>AMOUNT</span></div>
         {% for tx in transactions %}{% set incoming = tx.receiver_id == g.user.id %}
           <div class="boa-activity-row">
-            <span class="boa-activity-description"><i class="{{ 'boa-credit' if incoming else 'boa-debit' }}">{{ '↓' if incoming else '↑' }}</i><span><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else (tx.description if incoming else (('Sent to ' ~ tx.receiver_name) if tx.receiver_name else tx.description)) }}</b><small>{{ tx.description }}</small></span></span>
+            <span class="boa-activity-description"><i class="{{ 'boa-credit' if incoming else 'boa-debit' }}">{{ '↓' if incoming else '↑' }}</i><span><b>{{ 'Received from ' ~ tx.sender_name if incoming and tx.sender_name else (tx.description if incoming else (('Sent to ' ~ tx.receiver_name) if tx.receiver_name else tx.description)) }}</b><small>{{ tx.description }}</small><a class="dashboard-receipt-link" href="{{ url_for('transaction_receipt', transaction_id=tx.id) }}">View details &amp; receipt</a></span></span>
             <span class="boa-activity-date">{{ tx.created_at[:16].replace('T',' ') }} UTC</span>
             <strong class="{{ 'boa-positive' if incoming else '' }}">{{ '+' if incoming else '−' }}{{ tx.amount_cents|money }}</strong>
           </div>
