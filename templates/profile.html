@@ -28,11 +28,6 @@
           <label>Occupation<input name="occupation" maxlength="80" value="{{ g.user.occupation or '' }}" placeholder="e.g. Designer"></label>
           <label>Company / organisation<input name="company" maxlength="100" value="{{ g.user.company or '' }}" placeholder="Optional"></label>
           <label>Website<input name="website" type="url" maxlength="200" value="{{ g.user.website or '' }}" placeholder="https://example.com"></label>
-          <label>Country<input name="country" maxlength="80" value="{{ g.user.country or '' }}"></label>
-          <label>Address<input name="address_line" maxlength="150" value="{{ g.user.address_line or '' }}"></label>
-          <label>City<input name="city" maxlength="80" value="{{ g.user.city or '' }}"></label>
-          <label>State / region<input name="state_region" maxlength="80" value="{{ g.user.state_region or '' }}"></label>
-          <label>Postal / ZIP code<input name="postal_code" maxlength="20" value="{{ g.user.postal_code or '' }}"></label>
         </div>
         <label class="profile-bio-label">About me<textarea name="bio" rows="4" maxlength="300" placeholder="A short introduction (up to 300 characters)">{{ g.user.bio or '' }}</textarea></label>
       </div>
