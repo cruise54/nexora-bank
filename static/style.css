@@ -1428,3 +1428,10 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   .nexora-dashboard .boa-activity-date{font-size:9px}
   .nexora-dashboard .boa-activity-row>strong{font-size:11px}
 }
+
+
+/* Make the customer dashboard greeting stand out more */
+.nexora-dashboard .nexora-welcome h1{
+  font-weight:900;
+  -webkit-text-stroke:.35px currentColor;
+}
