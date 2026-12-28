@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Activity · NEXORA BANK{% endblock %}
 {% block content %}
-<section class="page-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transactions.</h1><p class="muted">Review, search and open any of your latest 200 account entries to view its receipt.</p></div><a class="button secondary" href="{{ url_for('statements') }}">Download PDF statement</a></section>
+<section class="page-heading transaction-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transactions.</h1><p class="muted">Review, search and open any of your latest 200 account entries to view its receipt.</p></div><div class="statement-actions"><form method="get" action="{{ url_for('statements') }}" class="statement-month-form"><label for="statement-month">Monthly statement</label><input id="statement-month" type="month" name="month" value="{{ today[:7] }}" required><button class="button primary" type="submit">Download PDF</button></form><a class="button secondary" href="{{ url_for('statements') }}">All-time statement</a></div></section>
 <section class="feature-card" style="margin-bottom:18px">
   <h2>Add an incoming transaction</h2>
   <p>Record simulated money received. The amount is added to the account you select.</p>
