@@ -7,6 +7,16 @@
 </section>
 <section class="profile-layout profile-layout-wide">
   <div class="profile-card profile-card-edit">
+    <section class="kyc-status-panel {{ 'kyc-is-verified' if kyc_verified else 'kyc-is-pending' }}" aria-label="Identity verification status">
+      <div class="kyc-status-icon" aria-hidden="true">{% if kyc_verified %}✓{% else %}…{% endif %}</div>
+      <div class="kyc-status-copy">
+        <div class="form-kicker">IDENTITY VERIFICATION</div>
+        <h3>{% if kyc_verified %}KYC VERIFIED{% else %}VERIFICATION PENDING{% endif %}</h3>
+        <p>{% if kyc_verified %}Your NEXORA account verification status is confirmed.{% else %}Your identity verification status is pending.{% endif %}</p>
+      </div>
+      {% if kyc_verified %}<span class="kyc-verified-pill"><span>✓</span> Verified</span>{% endif %}
+    </section>
+    <div class="profile-divider"></div>
     <div class="profile-identity">
       {% if g.user.profile_image %}<img class="profile-avatar profile-avatar-photo" src="{{ g.user.profile_image }}" alt="Profile picture">
       {% else %}<div class="profile-avatar">{{ g.user.full_name[:1]|upper }}</div>{% endif %}
@@ -34,16 +44,6 @@
       <button class="button primary" type="submit">Save profile changes</button>
     </form>
     <div class="profile-divider"></div>
-    <section class="kyc-status-panel {{ 'kyc-is-verified' if kyc_verified else 'kyc-is-pending' }}" aria-label="Identity verification status">
-      <div class="kyc-status-icon" aria-hidden="true">{% if kyc_verified %}✓{% else %}…{% endif %}</div>
-      <div class="kyc-status-copy">
-        <div class="form-kicker">IDENTITY VERIFICATION</div>
-        <h3>{% if kyc_verified %}KYC VERIFIED{% else %}VERIFICATION PENDING{% endif %}</h3>
-        <p>{% if kyc_verified %}This account is marked as verified in the NEXORA simulator.{% else %}Identity verification has not been marked complete for this account.{% endif %}</p>
-        <small>Illustrative simulator status only — no real-world identity checks have been performed.</small>
-      </div>
-      {% if kyc_verified %}<span class="kyc-verified-pill"><span>✓</span> Verified</span>{% endif %}
-    </section>
     <div class="profile-divider"></div>
     <div class="profile-form-section transaction-pin-settings">
       <div class="transaction-pin-heading">
