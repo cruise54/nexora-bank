@@ -2,13 +2,49 @@
 {% block title %}Transfer · NEXORA BANK{% endblock %}
 {% block content %}
 <section class="page-heading"><div><div class="eyebrow">MOVE MONEY</div><h1>Make a transfer.</h1><p class="muted">Send USD to another NEXORA account.</p></div><a class="button secondary" href="{{ url_for('dashboard') }}">← Back to overview</a></section>
-<section class="transfer-layout"><div class="transfer-card"><div class="form-kicker">INTERNAL TRANSFER</div><h2>Recipient details</h2><p class="muted">Enter the NEXORA account details for your recipient.</p>
-<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-<label>Recipient account number<input name="account_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit account number" required></label>
-<label>Amount (USD)<div class="amount-input"><span>$</span><input type="number" name="amount" min="0.01" max="1000000" step="0.01" placeholder="0.00" required></div></label>
-<label>Payment note <span class="optional">OPTIONAL</span><input name="note" maxlength="100" placeholder="What is this transfer for?"></label>
-<div class="available-line"><span>Available balance</span><b>{{ g.user.balance_cents|money }}</b></div>
-<button class="button primary full" type="submit">Review & send <span>↗</span></button></form>
-<p class="tiny-note">Please check the recipient account number and amount before sending.</p></div>
-<aside class="transfer-side"><div class="side-icon">⇄</div><h3>Inside NEXORA</h3><p>Transfer between NEXORA accounts. Completed transfers appear in your account activity.</p><div class="side-rule"></div><b>USD only</b><small>Transfers are limited to accounts within NEXORA.</small></aside></section>
+<section class="transfer-layout">
+  <div class="transfer-card">
+    {% if review %}
+      <div class="form-kicker">CONFIRM TRANSFER</div>
+      <h2>Review your details</h2>
+      <p class="muted">Check the recipient and amount carefully before confirming.</p>
+      <div class="transfer-review-list">
+        <div><span>Recipient</span><b>{{ review.full_name }}</b></div>
+        <div><span>Account number</span><b>{{ review.account_number }}</b></div>
+        <div><span>Amount</span><strong>{{ review_amount|money }}</strong></div>
+        <div><span>Payment note</span><b>{{ review_note or "NEXORA internal transfer" }}</b></div>
+      </div>
+      <form method="post" class="form-stack transfer-pin-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="stage" value="confirm">
+        <label>4-digit transaction PIN
+          <input name="transaction_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" placeholder="Enter your PIN" required>
+        </label>
+        <div class="transfer-security-note"><span>●</span> Your PIN is checked before the simulated transfer is posted.</div>
+        <button class="button primary full" type="submit">Confirm transfer <span>↗</span></button>
+        <a class="button secondary full" href="{{ url_for('transfer') }}">Cancel transfer</a>
+      </form>
+    {% elif not pin_set %}
+      <div class="form-kicker">SECURITY SETUP</div>
+      <h2>Set your transaction PIN</h2>
+      <p class="muted">A 4-digit PIN is required to confirm transfers. You can create it from your Profile page.</p>
+      <a class="button primary full" href="{{ url_for('profile') }}">Set up transaction PIN</a>
+    {% else %}
+      <div class="form-kicker">INTERNAL TRANSFER</div>
+      <h2>Recipient details</h2>
+      <p class="muted">Enter the NEXORA account details for your recipient.</p>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="stage" value="review">
+        <label>Recipient account number<input name="account_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit account number" required></label>
+        <label>Amount (USD)<div class="amount-input"><span>$</span><input type="number" name="amount" min="0.01" max="1000000" step="0.01" placeholder="0.00" required></div></label>
+        <label>Payment note <span class="optional">OPTIONAL</span><input name="note" maxlength="100" placeholder="What is this transfer for?"></label>
+        <div class="available-line"><span>Available balance</span><b>{{ g.user.balance_cents|money }}</b></div>
+        <button class="button primary full" type="submit">Review transfer <span>↗</span></button>
+      </form>
+      <p class="tiny-note">You will review the recipient and amount before entering your transaction PIN.</p>
+    {% endif %}
+  </div>
+  <aside class="transfer-side"><div class="side-icon">⇄</div><h3>Inside NEXORA</h3><p>Transfers between NEXORA accounts are simulated. Completed transfers appear in account activity.</p><div class="side-rule"></div><b>USD only</b><small>Transfers are limited to accounts within NEXORA.</small></aside>
+</section>
 {% endblock %}
