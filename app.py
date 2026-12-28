@@ -96,6 +96,11 @@ def init_db():
             );
             CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, id DESC);
         """)
+        notification_columns = {row["name"] for row in db.execute("PRAGMA table_info(notifications)").fetchall()}
+        if "transaction_id" not in notification_columns:
+            db.execute("ALTER TABLE notifications ADD COLUMN transaction_id INTEGER")
+        db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_transaction_user
+                      ON notifications(user_id, transaction_id) WHERE transaction_id IS NOT NULL""")
         transaction_columns = {row["name"] for row in db.execute("PRAGMA table_info(transactions)").fetchall()}
         if "account_type" not in transaction_columns:
             db.execute("ALTER TABLE transactions ADD COLUMN account_type TEXT NOT NULL DEFAULT 'current'")
@@ -532,7 +537,9 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
                 title TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL,
                 is_read INTEGER NOT NULL DEFAULT 0,
-                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+                transaction_id INTEGER,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY(transaction_id) REFERENCES transactions(id) ON DELETE CASCADE
             );
             CREATE TABLE IF NOT EXISTS beneficiaries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
@@ -1079,7 +1086,7 @@ def features():
                         ref = "NX" + secrets.token_hex(7).upper()
                         db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(NULL,?,?,?,?,?)",
                                    (uid, amount, ref, "Simulated funds added", utc_now()))
-                        add_notice(db, uid, "Funds added", f"{money(amount)} was added to your simulated account balance.")
+                        add_notice(db, uid, "Account credited", f"A credit of {money(amount)} was posted to your NEXORA current account. Reference: {ref}.")
                         flash(f"{money(amount)} added to your account.", "success")
                     elif action == "withdraw":
                         if not within_account_limits(db, uid, amount):
@@ -1300,7 +1307,63 @@ def features():
 @login_required
 def notifications():
     with db_session() as db:
-        rows = db.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100", (g.user["id"],)).fetchall()
+        # Backfill a single notification for every existing account transaction.
+        # This brings manually entered historical activity into the notification
+        # centre without changing balances or transaction records.
+        activity = db.execute("""
+            SELECT t.*, s.full_name AS sender_name, r.full_name AS receiver_name
+            FROM transactions t
+            LEFT JOIN users s ON s.id=t.sender_id
+            LEFT JOIN users r ON r.id=t.receiver_id
+            WHERE t.sender_id=? OR t.receiver_id=?
+            ORDER BY t.created_at ASC, t.id ASC
+        """, (g.user["id"], g.user["id"])).fetchall()
+        for tx in activity:
+            incoming = tx["receiver_id"] == g.user["id"]
+            amount_text = money(tx["amount_cents"])
+            account_label = "savings" if tx["account_type"] == "savings" else "current"
+            description = (tx["description"] or "Account transaction").strip()
+            reference = tx["reference"]
+            if incoming and tx["sender_id"]:
+                title = "Transfer received"
+                body = f"{amount_text} was received from {tx['sender_name'] or 'another NEXORA account'} and posted to your {account_label} account."
+            elif incoming:
+                title = "Account credited"
+                body = f"A credit of {amount_text} was posted to your {account_label} account. Details: {description}."
+            elif tx["receiver_id"]:
+                title = "Transfer sent"
+                body = f"A transfer of {amount_text} was sent to {tx['receiver_name'] or 'another NEXORA account'}. Details: {description}."
+            else:
+                lower_description = description.lower()
+                if "withdraw" in lower_description or "cash withdrawal" in lower_description:
+                    title = "Cash withdrawal recorded"
+                    body = f"A withdrawal of {amount_text} was recorded from your {account_label} account."
+                elif "savings" in lower_description:
+                    title = "Savings activity recorded"
+                    body = f"{description}: {amount_text} was recorded against your account."
+                else:
+                    title = "Payment recorded"
+                    body = f"A payment of {amount_text} was recorded from your {account_label} account. Details: {description}."
+            body += f" Reference: {reference}."
+            # Existing transaction-generated notices already cover recent actions.
+            # Avoid duplicating one when the same amount was notified in the same minute.
+            already_notified = db.execute("""
+                SELECT 1 FROM notifications
+                WHERE user_id=? AND transaction_id IS NULL
+                  AND substr(created_at,1,16)=substr(?,1,16)
+                  AND instr(body,?)>0 LIMIT 1
+            """, (g.user["id"], tx["created_at"], amount_text)).fetchone()
+            if not already_notified:
+                db.execute("""
+                    INSERT OR IGNORE INTO notifications(user_id,title,body,created_at,transaction_id)
+                    VALUES(?,?,?,?,?)
+                """, (g.user["id"], title, body, tx["created_at"], tx["id"]))
+        # Add a one-time account welcome notice if this account has no notices at all.
+        has_any_notice = db.execute("SELECT 1 FROM notifications WHERE user_id=? LIMIT 1", (g.user["id"],)).fetchone()
+        if not has_any_notice:
+            db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
+                       (g.user["id"], "Welcome to NEXORA", "Your NEXORA simulator account is ready. Explore your account overview, activity and account tools.", g.user["created_at"]))
+        rows = db.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 150", (g.user["id"],)).fetchall()
         db.execute("UPDATE notifications SET is_read=1 WHERE user_id=?", (g.user["id"],))
     return render_template("notifications.html", notifications=rows)
 
@@ -1418,7 +1481,7 @@ def admin_dashboard():
                 "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,account_type,created_at) VALUES(NULL,?,?,?,?,?,?)",
                 (target["id"], amount_cents, reference, "Administrator balance top-up", account_type, utc_now()),
             )
-            add_notice(db, target["id"], "Account balance updated", f"{money(amount_cents)} was added to your {account_type} account.")
+            add_notice(db, target["id"], "Account credited", f"A credit of {money(amount_cents)} was posted to your NEXORA {account_type} account. Reference: {reference}.")
         flash(f"{money(amount_cents)} added to {target['full_name']}'s {account_type} account.", "success")
         return redirect(url_for("admin_dashboard"))
     search = request.args.get("q", "").strip()[:80]
