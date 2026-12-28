@@ -87,6 +87,14 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_tx_receiver ON transactions(receiver_id, id DESC);
             CREATE INDEX IF NOT EXISTS idx_tx_sender_created ON transactions(sender_id, created_at);
             CREATE INDEX IF NOT EXISTS idx_tx_receiver_created ON transactions(receiver_id, created_at);
+            CREATE TABLE IF NOT EXISTS login_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL,
+                user_agent TEXT,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, id DESC);
         """)
         transaction_columns = {row["name"] for row in db.execute("PRAGMA table_info(transactions)").fetchall()}
         if "account_type" not in transaction_columns:
@@ -736,6 +744,11 @@ def login():
         with db_session() as db:
             user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if user and check_password_hash(user["password_hash"], password):
+            with db_session() as db:
+                db.execute(
+                    "INSERT INTO login_events(user_id, created_at, user_agent) VALUES(?,?,?)",
+                    (user["id"], utc_now(), request.user_agent.string[:240]),
+                )
             session.clear()
             session["user_id"] = user["id"]
             flash("Welcome back to NEXORA.", "success")
@@ -1254,11 +1267,33 @@ def features():
         month_start = datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00")
         spend = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE sender_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
         received = db.execute("SELECT COALESCE(SUM(amount_cents),0) AS total FROM transactions WHERE receiver_id=? AND created_at>=?", (uid, month_start)).fetchone()["total"]
+        now_utc = datetime.now(timezone.utc)
+        spending_months = []
+        for offset in range(5, -1, -1):
+            month_index = now_utc.year * 12 + now_utc.month - 1 - offset
+            year, month_zero = divmod(month_index, 12)
+            month = month_zero + 1
+            next_year, next_month = (year + 1, 1) if month == 12 else (year, month + 1)
+            period_start = f"{year:04d}-{month:02d}-01T00:00:00"
+            period_end = f"{next_year:04d}-{next_month:02d}-01T00:00:00"
+            totals = db.execute("""
+                SELECT COALESCE(SUM(CASE WHEN sender_id=? THEN amount_cents ELSE 0 END),0) AS spent,
+                       COALESCE(SUM(CASE WHEN receiver_id=? THEN amount_cents ELSE 0 END),0) AS received
+                FROM transactions
+                WHERE (sender_id=? OR receiver_id=?) AND created_at>=? AND created_at<?
+            """, (uid, uid, uid, uid, period_start, period_end)).fetchone()
+            spending_months.append({
+                "label": datetime(year, month, 1).strftime("%b"),
+                "spent": totals["spent"],
+                "received": totals["received"],
+            })
     with db_session() as db:
         savings_balance = db.execute("SELECT COALESCE(balance_cents,0) FROM savings_accounts WHERE user_id=?", (uid,)).fetchone()
     savings_balance = savings_balance[0] if savings_balance else 0
+    chart_max = max([max(item["spent"], item["received"]) for item in spending_months] or [0]) or 1
     return render_template("features.html", savings_balance=savings_balance, goals=goals, beneficiaries=beneficiaries, schedules=schedules,
-                           limits=limits, tickets=tickets, spend=spend, received=received, today=date.today().isoformat())
+                           limits=limits, tickets=tickets, spend=spend, received=received,
+                           spending_months=spending_months, chart_max=chart_max, today=date.today().isoformat())
 
 
 @app.get("/notifications")
@@ -1289,27 +1324,46 @@ def security():
             return redirect(url_for("security"))
     fields = ["full_name", "email", "phone_number", "country", "date_of_birth", "address_line", "city", "state_region", "postal_code"]
     completed = sum(1 for field in fields if g.user[field])
-    return render_template("security.html", completed=completed, total=len(fields))
+    with db_session() as db:
+        login_history = db.execute(
+            "SELECT created_at, user_agent FROM login_events WHERE user_id=? ORDER BY id DESC LIMIT 10",
+            (g.user["id"],),
+        ).fetchall()
+    return render_template("security.html", completed=completed, total=len(fields), login_history=login_history)
 
 
 @app.get("/statements")
 @login_required
 def statements():
+    selected_month = request.args.get("month", "").strip()
+    if selected_month and not re.fullmatch(r"\d{4}-\d{2}", selected_month):
+        flash("Choose a valid statement month.", "error")
+        return redirect(url_for("transactions"))
+    query = """SELECT t.*,s.full_name AS sender_name,r.full_name AS receiver_name
+               FROM transactions t LEFT JOIN users s ON s.id=t.sender_id LEFT JOIN users r ON r.id=t.receiver_id
+               WHERE (t.sender_id=? OR t.receiver_id=?)"""
+    params = [g.user["id"], g.user["id"]]
+    if selected_month:
+        query += " AND substr(t.created_at,1,7)=?"
+        params.append(selected_month)
+    query += " ORDER BY t.id DESC LIMIT 500"
     with db_session() as db:
-        rows = db.execute("""SELECT t.*,s.full_name AS sender_name,r.full_name AS receiver_name
-          FROM transactions t LEFT JOIN users s ON s.id=t.sender_id LEFT JOIN users r ON r.id=t.receiver_id
-          WHERE t.sender_id=? OR t.receiver_id=? ORDER BY t.id DESC LIMIT 500""",
-          (g.user["id"],g.user["id"])).fetchall()
+        rows = db.execute(query, params).fetchall()
     output = BytesIO()
     pdf = canvas.Canvas(output, pagesize=letter)
     width, height = letter
     y = height - 55
     pdf.setFont("Helvetica-Bold", 18); pdf.drawString(48, y, "NEXORA BANK")
-    y -= 22; pdf.setFont("Helvetica", 10); pdf.drawString(48, y, "Account activity statement · USD")
+    y -= 22; pdf.setFont("Helvetica", 10)
+    statement_label = selected_month if selected_month else "All available activity"
+    pdf.drawString(48, y, "Account activity statement · USD · " + statement_label)
     y -= 18; pdf.drawString(48, y, "Account holder: " + g.user["full_name"][:70])
     y -= 14; pdf.drawString(48, y, "Account number: " + g.user["account_number"])
     y -= 24; pdf.setFont("Helvetica-Bold", 9); pdf.drawString(48, y, "DATE / DESCRIPTION"); pdf.drawRightString(width-48, y, "AMOUNT")
     pdf.setFont("Helvetica", 8); y -= 15
+    if not rows:
+        pdf.drawString(48, y, "No account activity was recorded for this period.")
+        y -= 13
     for tx in rows:
         if y < 55:
             pdf.showPage(); y = height - 55; pdf.setFont("Helvetica", 8)
@@ -1322,8 +1376,8 @@ def statements():
     pdf.drawString(48, max(y, 35), "Illustrative account simulator statement. Not a bank-issued financial statement.")
     pdf.save(); output.seek(0)
     from flask import send_file
-    return send_file(output, mimetype="application/pdf", as_attachment=True,
-                     download_name="nexora-account-statement.pdf")
+    filename = "nexora-statement-" + (selected_month or "all-activity") + ".pdf"
+    return send_file(output, mimetype="application/pdf", as_attachment=True, download_name=filename)
 
 
 @app.route("/admin", methods=["GET", "POST"])
