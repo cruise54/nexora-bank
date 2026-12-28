@@ -733,6 +733,9 @@ def register():
                     )
                     user_id = cur.lastrowid
                     db.execute("INSERT OR IGNORE INTO account_limits(user_id) VALUES(?)", (user_id,))
+                    add_notice(db, user_id, "Account opened", "Your NEXORA simulator profile has been created. Your account overview and activity tools are ready to explore.")
+                    add_notice(db, user_id, "Security checkup", "For a safer account experience, use a unique password and review your recent sign-ins in Security from time to time.")
+                    add_notice(db, user_id, "Offers & updates", "Explore NEXORA features including savings goals, scheduled transfers and account statements. These are simulator features; no real-world financial offer or reward is attached.")
                 session.clear()
                 session["user_id"] = user_id
                 flash("Your NEXORA account has been opened successfully.", "success")
@@ -757,11 +760,14 @@ def login():
                     "INSERT INTO login_events(user_id, created_at, user_agent) VALUES(?,?,?)",
                     (user["id"], signed_in_at, request.user_agent.string[:240]),
                 )
-                add_notice(db, user["id"], "New sign-in", "A successful sign-in to your NEXORA account was recorded. If this wasn't you, update your password in Security.")
+                add_notice(db, user["id"], "New sign-in", f"A successful sign-in was recorded on {signed_in_at[:16].replace('T', ' ')} UTC. If this wasn't you, change your password in Security.")
             session.clear()
             session["user_id"] = user["id"]
             flash("Welcome back to NEXORA.", "success")
             return redirect(url_for("dashboard"))
+        if user:
+            with db_session() as db:
+                add_notice(db, user["id"], "Unsuccessful sign-in attempt", f"A sign-in attempt using your email was unsuccessful on {utc_now()[:16].replace('T', ' ')} UTC. If this wasn't you, review your account security.")
         flash("Email or password is incorrect.", "error")
     return render_template("login.html")
 
@@ -769,6 +775,8 @@ def login():
 @app.post("/logout")
 @login_required
 def logout():
+    with db_session() as db:
+        add_notice(db, g.user["id"], "Signed out", f"You signed out of your NEXORA account on {utc_now()[:16].replace('T', ' ')} UTC.")
     session.clear()
     flash("You have been signed out.", "success")
     return redirect(url_for("index"))
@@ -1031,6 +1039,15 @@ def transaction_receipt(transaction_id):
 def add_notice(db, user_id, title, body):
     db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
                (user_id, title, body, utc_now()))
+
+
+def add_notice_once(db, user_id, title, body):
+    exists = db.execute(
+        "SELECT 1 FROM notifications WHERE user_id=? AND title=? AND body=? LIMIT 1",
+        (user_id, title, body),
+    ).fetchone()
+    if not exists:
+        add_notice(db, user_id, title, body)
 
 
 def within_account_limits(db, user_id, amount_cents):
@@ -1360,6 +1377,17 @@ def notifications():
                     INSERT OR IGNORE INTO notifications(user_id,title,body,created_at,transaction_id)
                     VALUES(?,?,?,?,?)
                 """, (g.user["id"], title, body, tx["created_at"], tx["id"]))
+        # Add one-time service, security and feature-update notices for existing accounts.
+        add_notice_once(db, g.user["id"], "Offers & updates",
+                        "Explore NEXORA features including savings goals, scheduled transfers and account statements. These are simulator features; no real-world financial offer or reward is attached.")
+        add_notice_once(db, g.user["id"], "Account security reminder",
+                        "Review your recent sign-ins in Security and change your password if you notice activity you do not recognise.")
+        add_notice_once(db, g.user["id"], "Statements & records",
+                        "Your account activity can be reviewed in Transactions, and available activity statements can be generated from the statements option.")
+        profile_fields = ("phone_number", "country", "date_of_birth", "address_line", "city", "state_region", "postal_code")
+        if any(not g.user[field] for field in profile_fields):
+            add_notice_once(db, g.user["id"], "Profile review",
+                            "Some profile details are incomplete. Review your profile information to keep your NEXORA simulator account details up to date.")
         # Add a one-time account welcome notice if this account has no notices at all.
         has_any_notice = db.execute("SELECT 1 FROM notifications WHERE user_id=? LIMIT 1", (g.user["id"],)).fetchone()
         if not has_any_notice:
