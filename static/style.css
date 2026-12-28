@@ -1710,3 +1710,20 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
 .nexora-balance-toggle .balance-eye-slash{stroke-width:2}
 .nexora-balance-toggle .balance-toggle-label{margin:0;color:inherit}
 @media(max-width:680px){.nexora-balance-toggle{gap:6px;padding:7px 9px;min-height:33px}.nexora-balance-toggle .balance-eye-icon{width:16px;height:16px;flex-basis:16px}}
+
+
+/* Consistent, refined line icons for the public homepage and auth screens */
+.nx-icon{display:block;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.button-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#ffffff18}
+.button-icon .nx-icon{width:15px;height:15px}
+.trust-row>span{display:inline-flex;align-items:center;gap:7px}
+.trust-row .nx-icon{width:14px;height:14px;color:#16835b;stroke-width:2}
+.mint-visual-security>span .nx-icon,.auth-art-float>span .nx-icon{width:15px;height:15px;stroke-width:2.2}
+.auth-art-spark{display:grid;place-items:center}
+.auth-art-spark .nx-icon{width:21px;height:21px;stroke-width:1.5}
+.auth-art-float>span{font-size:0}
+.auth-art-float>span .nx-icon{display:block}
+@media(max-width:680px){
+  .trust-row{gap:12px}
+  .trust-row>span{font-size:10px}
+}
