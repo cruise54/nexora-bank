@@ -1394,8 +1394,25 @@ def notifications():
             db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
                        (g.user["id"], "Welcome to NEXORA", "Your NEXORA simulator account is ready. Explore your account overview, activity and account tools.", g.user["created_at"]))
         rows = db.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 150", (g.user["id"],)).fetchall()
+        unread_count = db.execute("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0", (g.user["id"],)).fetchone()[0]
+    return render_template("notifications.html", notifications=rows, unread_count=unread_count)
+
+
+@app.post("/notifications/<int:notification_id>/read")
+@login_required
+def mark_notification_read(notification_id):
+    with db_session() as db:
+        db.execute("UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?",
+                   (notification_id, g.user["id"]))
+    return redirect(url_for("notifications"))
+
+
+@app.post("/notifications/read-all")
+@login_required
+def mark_all_notifications_read():
+    with db_session() as db:
         db.execute("UPDATE notifications SET is_read=1 WHERE user_id=?", (g.user["id"],))
-    return render_template("notifications.html", notifications=rows)
+    return redirect(url_for("notifications"))
 
 
 @app.route("/security", methods=["GET", "POST"])
