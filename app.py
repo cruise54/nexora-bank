@@ -752,10 +752,12 @@ def login():
             user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if user and check_password_hash(user["password_hash"], password):
             with db_session() as db:
+                signed_in_at = utc_now()
                 db.execute(
                     "INSERT INTO login_events(user_id, created_at, user_agent) VALUES(?,?,?)",
-                    (user["id"], utc_now(), request.user_agent.string[:240]),
+                    (user["id"], signed_in_at, request.user_agent.string[:240]),
                 )
+                add_notice(db, user["id"], "New sign-in", "A successful sign-in to your NEXORA account was recorded. If this wasn't you, update your password in Security.")
             session.clear()
             session["user_id"] = user["id"]
             flash("Welcome back to NEXORA.", "success")
