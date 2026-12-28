@@ -1336,9 +1336,12 @@ def security():
 @login_required
 def statements():
     selected_month = request.args.get("month", "").strip()
-    if selected_month and not re.fullmatch(r"\d{4}-\d{2}", selected_month):
-        flash("Choose a valid statement month.", "error")
-        return redirect(url_for("transactions"))
+    if selected_month:
+        try:
+            datetime.strptime(selected_month, "%Y-%m")
+        except ValueError:
+            flash("Choose a valid statement month.", "error")
+            return redirect(url_for("transactions"))
     query = """SELECT t.*,s.full_name AS sender_name,r.full_name AS receiver_name
                FROM transactions t LEFT JOIN users s ON s.id=t.sender_id LEFT JOIN users r ON r.id=t.receiver_id
                WHERE (t.sender_id=? OR t.receiver_id=?)"""
