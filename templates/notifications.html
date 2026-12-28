@@ -33,6 +33,19 @@
           </div>
           <p>{{ item.body }}</p>
           <small>{{ item.created_at[:16].replace('T',' ') }} UTC</small>
+          {% if item.transaction_id %}
+            <a class="notice-view-link" href="{{ url_for('transaction_receipt', transaction_id=item.transaction_id) }}">View transaction details →</a>
+          {% elif 'security' in item.title|lower or 'sign-in' in item.title|lower or 'password' in item.title|lower %}
+            <a class="notice-view-link" href="{{ url_for('security') }}">View security activity →</a>
+          {% elif 'statement' in item.title|lower %}
+            <a class="notice-view-link" href="{{ url_for('statements') }}">View statements →</a>
+          {% elif 'profile' in item.title|lower %}
+            <a class="notice-view-link" href="{{ url_for('profile') }}">Review profile →</a>
+          {% elif 'offers' in item.title|lower %}
+            <a class="notice-view-link" href="{{ url_for('features') }}">Explore account features →</a>
+          {% else %}
+            <a class="notice-view-link" href="{{ url_for('transactions') }}">View account activity →</a>
+          {% endif %}
         </div>
         {% if not item.is_read %}
         <form method="post" action="{{ url_for('mark_notification_read', notification_id=item.id) }}">
