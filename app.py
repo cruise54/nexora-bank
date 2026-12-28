@@ -1343,26 +1343,40 @@ def notifications():
             account_label = "savings" if tx["account_type"] == "savings" else "current"
             description = (tx["description"] or "Account transaction").strip()
             reference = tx["reference"]
+            lower_description = description.lower()
             if incoming and tx["sender_id"]:
                 title = "Transfer received"
                 body = f"{amount_text} was received from {tx['sender_name'] or 'another NEXORA account'} and posted to your {account_label} account."
+            elif incoming and "wire" in lower_description:
+                title = "Incoming wire received"
+                body = f"A wire credit of {amount_text} was recorded in your {account_label} account. Details: {description}."
+            elif incoming and "ach" in lower_description:
+                title = "ACH credit received"
+                body = f"An ACH credit of {amount_text} was recorded in your {account_label} account. Details: {description}."
             elif incoming:
                 title = "Account credited"
                 body = f"A credit of {amount_text} was posted to your {account_label} account. Details: {description}."
             elif tx["receiver_id"]:
                 title = "Transfer sent"
                 body = f"A transfer of {amount_text} was sent to {tx['receiver_name'] or 'another NEXORA account'}. Details: {description}."
+            elif "withdraw" in lower_description or "cash withdrawal" in lower_description:
+                title = "Cash withdrawal recorded"
+                body = f"A withdrawal of {amount_text} was recorded from your {account_label} account."
+            elif "card" in lower_description or "debit card" in lower_description:
+                title = "Card payment recorded"
+                body = f"A card payment of {amount_text} was recorded against your {account_label} account. Details: {description}."
+            elif "bill" in lower_description or "utility" in lower_description:
+                title = "Bill payment recorded"
+                body = f"A bill payment of {amount_text} was recorded from your {account_label} account. Details: {description}."
+            elif "scheduled" in lower_description:
+                title = "Scheduled payment recorded"
+                body = f"A scheduled payment of {amount_text} was recorded from your {account_label} account. Details: {description}."
+            elif "savings" in lower_description:
+                title = "Savings activity recorded"
+                body = f"{description}: {amount_text} was recorded against your account."
             else:
-                lower_description = description.lower()
-                if "withdraw" in lower_description or "cash withdrawal" in lower_description:
-                    title = "Cash withdrawal recorded"
-                    body = f"A withdrawal of {amount_text} was recorded from your {account_label} account."
-                elif "savings" in lower_description:
-                    title = "Savings activity recorded"
-                    body = f"{description}: {amount_text} was recorded against your account."
-                else:
-                    title = "Payment recorded"
-                    body = f"A payment of {amount_text} was recorded from your {account_label} account. Details: {description}."
+                title = "Payment recorded"
+                body = f"A payment of {amount_text} was recorded from your {account_label} account. Details: {description}."
             body += f" Reference: {reference}."
             # Existing transaction-generated notices already cover recent actions.
             # Avoid duplicating one when the same amount was notified in the same minute.
@@ -1393,21 +1407,30 @@ def notifications():
         if not has_any_notice:
             db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
                        (g.user["id"], "Welcome to NEXORA", "Your NEXORA simulator account is ready. Explore your account overview, activity and account tools.", g.user["created_at"]))
-        # One-time simulator presentation seed: show a realistic mix of read and unread updates.
-        # The latest 32 notices are left unread; earlier notices remain read.
-        unread_seed_key = f"nexora-notifications-32-unread-user-{g.user['id']}-v1"
+        # One-time presentation seed: distribute up to 32 unread notices across the
+        # full timeline so read and unread items appear naturally interspersed.
+        unread_seed_key = f"nexora-notifications-mixed-32-user-{g.user['id']}-v2"
         unread_seeded = db.execute(
             "SELECT 1 FROM system_balance_seeds WHERE seed_key=?", (unread_seed_key,)
         ).fetchone()
         if not unread_seeded:
             db.execute("UPDATE notifications SET is_read=1 WHERE user_id=?", (g.user["id"],))
-            db.execute("""
-                UPDATE notifications SET is_read=0
-                WHERE id IN (
-                    SELECT id FROM notifications
-                    WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 32
+            notice_ids = [row["id"] for row in db.execute(
+                "SELECT id FROM notifications WHERE user_id=? ORDER BY created_at DESC, id DESC",
+                (g.user["id"],)
+            ).fetchall()]
+            count = min(32, len(notice_ids))
+            selected_ids = []
+            if count == 1:
+                selected_ids = [notice_ids[0]]
+            elif count > 1:
+                selected_ids = [notice_ids[round(i * (len(notice_ids) - 1) / (count - 1))] for i in range(count)]
+            if selected_ids:
+                placeholders = ",".join("?" for _ in selected_ids)
+                db.execute(
+                    f"UPDATE notifications SET is_read=0 WHERE user_id=? AND id IN ({placeholders})",
+                    [g.user["id"], *selected_ids],
                 )
-            """, (g.user["id"],))
             db.execute(
                 "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
                 (unread_seed_key, g.user["id"], utc_now()),
