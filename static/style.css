@@ -1847,3 +1847,66 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  .footer-simulator-label{display:block;margin:4px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.public-navigation .public-anchor{transition:none}}
+
+
+/* Homepage colour contrast pass: crisp navy, vivid blue and clean whites */
+.mint-hero{
+  background:
+    radial-gradient(ellipse at 82% 22%,#dce7ff 0,transparent 34%),
+    linear-gradient(112deg,#f7f9ff 0%,#edf3ff 52%,#f8faff 100%);
+  border-bottom:1px solid #e0e8f7;
+}
+.mint-hero h1{color:#101c35}
+.mint-hero h1 em,.mint-intro h2 em,.mint-service-copy h2 em,
+.mint-benefits h2 em,.mint-industries h2 em,.mint-cta h2 em{color:#2457e8}
+.mint-hero .hero-lead{color:#465570}
+.mint-section-kicker{color:#3156a8}
+.mint-visual-backdrop{background:radial-gradient(circle,#c9d9ff 0,#e3ebff 55%,transparent 73%)}
+.mint-account-card{
+  background:linear-gradient(132deg,#0b1730 0%,#173b78 58%,#285cf0 100%);
+  box-shadow:0 30px 70px #102d6538;
+}
+.mint-activity-float{border:1px solid #dce5f5;box-shadow:0 18px 42px #10264a20}
+.mint-intro h2,.mint-benefits h2,.mint-industries h2,.mint-service-copy h2{color:#101c35}
+.mint-intro>p,.mint-service-copy>p,.mint-industries-lead{color:#53627b}
+.mint-check-list{color:#34445f}
+.mint-check-list li:before{background:#e4edff;color:#2457e8}
+.mint-text-link,.nx-activity-link{color:#2457e8}
+.mint-service-art,.mint-transfer-art{
+  background:linear-gradient(145deg,#e8efff 0%,#f7f9ff 100%);
+  border:1px solid #dce6fa;
+}
+.mint-transfer-art{background:linear-gradient(145deg,#e7edfb,#f7f9ff)}
+.mint-benefits{background:#f0f4ff;border-top:1px solid #dfe7f8;border-bottom:1px solid #dfe7f8}
+.mint-benefit-grid article{background:#fff;border:1px solid #dfe7f5;box-shadow:0 12px 30px #13294d0b}
+.mint-benefit-grid article>span{background:#e8efff;color:#2457e8}
+.mint-security-band{
+  border-color:#cbd9f3;
+  background:linear-gradient(110deg,#eaf0ff 0%,#f7f9ff 72%);
+}
+.security-copy h2 em{color:#2457e8}
+.security-points{color:#34445f}
+.security-points b{background:#e1edff;color:#2457e8}
+.nx-insight-board{border-color:#d8e2f3;box-shadow:0 18px 48px #10264a12}
+.nx-insight-main{background:linear-gradient(145deg,#101e3a,#17396f)}
+.nx-insight-main .nx-board-balance{color:#fff}
+.nx-insight-main .nx-board-balance-label,.nx-insight-main .nx-board-top,
+.nx-insight-main .nx-board-change,.nx-insight-main .nx-chart-labels,
+.nx-insight-main .nx-chart-days{color:#c6d5f2}
+.nx-insight-side{background:#fff}
+.mint-industries{color:#101c35}
+.mint-value-grid>div{border-color:#d9e3f4;background:#f8faff}
+.mint-value-grid>div>b{color:#2457e8}
+.mint-cta{background:linear-gradient(115deg,#0b1730 0%,#142e60 58%,#214fbd 100%)}
+.mint-cta h2,.mint-cta p,.mint-cta .mint-section-kicker{color:#fff}
+.mint-cta h2 em{color:#9db9ff}
+.mint-cta .button.primary{background:#fff;color:#17366f;border-color:#fff}
+.mint-cta .button.primary:hover{background:#eaf0ff}
+.nx-simulator-note{border-color:#d9e4f6;background:#f7f9ff}
+.nx-note-icon{background:#e1eaff;color:#2457e8}
+.nx-final-disclaimer{background:#eef2fa;border-color:#dce4f1}
+@media(max-width:760px){
+  .mint-hero{background:linear-gradient(155deg,#f1f5ff,#fff 72%)}
+  .mint-hero-visual{background:radial-gradient(ellipse at center,#e4ecff 0,transparent 72%)}
+  .mint-cta{background:linear-gradient(145deg,#0b1730,#1c469d)}
+}
