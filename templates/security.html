@@ -28,6 +28,19 @@
       <a class="detail-card-link" href="{{ url_for('profile') }}">Review personal details <span aria-hidden="true">→</span></a>
     </section>
   </div>
+  <section class="feature-card login-history-card">
+    <div class="security-card-heading"><span class="security-symbol" aria-hidden="true">↻</span><div><h2>Recent sign-in activity</h2><p>Successful sign-ins to this NEXORA account on this device history.</p></div></div>
+    <div class="login-history-list">
+      {% for event in login_history %}
+      <div class="login-history-row">
+        <span class="login-history-device" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 17h6"/></svg></span>
+        <span class="login-history-copy"><b>Successful sign-in</b><small>{{ event.created_at[:19].replace('T',' ') }} UTC</small><small class="login-history-agent">{{ event.user_agent or 'Browser details unavailable' }}</small></span>
+        {% if loop.first %}<span class="login-history-current">Latest</span>{% endif %}
+      </div>
+      {% else %}<p class="feature-muted">No sign-in history is available yet. Your next successful sign-in will appear here.</p>{% endfor %}
+    </div>
+    <p class="security-password-guidance">For privacy, NEXORA records the sign-in time and browser details only. It does not display your IP address.</p>
+  </section>
   <div class="security-note"><span aria-hidden="true">◇</span><p><b>Sign-in safety</b><br>Never share your password or verification codes. NEXORA will never ask you to send your password in a message.</p></div>
 </div>
 {% endblock %}
