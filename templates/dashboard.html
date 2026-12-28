@@ -14,7 +14,7 @@
   </div>
 
   <section class="boa-section boa-accounts nexora-accounts">
-    <div class="boa-section-title"><div><span class="boa-eyebrow">YOUR MONEY</span><h2>Accounts overview</h2></div><button class="nexora-balance-toggle" type="button" data-balance-toggle aria-pressed="false" aria-label="Hide account balances"><svg class="balance-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="balance-eye-slash" d="M4 4 20 20"/></svg><span class="balance-toggle-label">Hide balances</span></button></div>
+    <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNTS</span><h2>Accounts overview</h2></div><button class="nexora-balance-toggle" type="button" data-balance-toggle aria-pressed="false" aria-label="Hide account balances"><svg class="balance-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="balance-eye-slash" d="M4 4 20 20"/></svg><span class="balance-toggle-label">Hide balances</span></button></div>
     <div class="boa-account-table">
       <div class="boa-account-row boa-account-head"><span>ACCOUNT</span><span>ACCOUNT NUMBER</span><span>AVAILABLE BALANCE</span><span></span></div>
       <div class="boa-account-row">
@@ -31,11 +31,28 @@
       </div>
       <div class="boa-account-footer"><span>Combined account balances</span><strong data-private-balance="{{ (g.user.balance_cents + savings_summary.savings_cents)|money }}">{{ (g.user.balance_cents + savings_summary.savings_cents)|money }}</strong></div>
     </div>
-    <div class="nexora-account-footnote"><span>◈</span> USD accounts · Balances shown are simulated for demonstration.</div>
+  </section>
+
+  <section class="boa-overview-grid">
+    <article class="boa-section boa-monthly">
+      <div class="boa-section-title"><div><span class="boa-eyebrow">FINANCIAL SUMMARY</span><h2>{{ month_label }}</h2></div><span class="boa-period-tag">THIS MONTH</span></div>
+      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-in-dot"></i>Money received</span><strong>{{ month_summary.received_cents|money }}</strong></div>
+      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-out-dot"></i>Money sent</span><strong>{{ month_summary.sent_cents|money }}</strong></div>
+      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-count-dot"></i>Transactions</span><strong>{{ month_summary.transaction_count }}</strong></div>
+      <a class="boa-text-link" href="{{ url_for('features') }}#insights">Explore money insights <span>›</span></a>
+    </article>
+    <article class="boa-section boa-profile-summary">
+      <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNT PROFILE</span><h2>Account details</h2></div></div>
+      <div class="boa-detail-line"><span>Account holder</span><b>{{ g.user.full_name }}</b></div>
+      <div class="boa-detail-line"><span>Account type</span><b>Personal · USD</b></div>
+      <div class="boa-detail-line"><span>Account number</span><span class="nexora-detail-copy"><b>{{ g.user.account_number }}</b><button class="nexora-copy-account" type="button" data-copy-account="{{ g.user.account_number }}" aria-label="Copy account number"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button></span></div>
+      <div class="boa-detail-line"><span>Account status</span><b class="boa-status-active"><i></i> Active</b></div>
+      <a class="boa-text-link" href="{{ url_for('profile') }}">View profile <span>›</span></a>
+    </article>
   </section>
 
   <section class="boa-section boa-quick-section nexora-quick-section">
-    <div class="boa-section-title"><div><span class="boa-eyebrow">MOVE WITH CONFIDENCE</span><h2>Quick actions</h2></div></div>
+    <div class="boa-section-title"><div><span class="boa-eyebrow">PAYMENTS &amp; SERVICES</span><h2>Quick actions</h2></div></div>
     <div class="boa-quick-grid">
       <a href="{{ url_for('transfer') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 7h15m-5-5 5 5-5 5M20 17H5m5-5-5 5 5 5"/></svg></span><b>Transfer</b><small>Send funds internally</small></a>
       <a href="{{ url_for('virtual_card') }}"><span class="boa-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><b>Virtual card</b><small>Manage your card</small></a>
@@ -46,26 +63,8 @@
     </div>
   </section>
 
-  <section class="boa-overview-grid">
-    <article class="boa-section boa-monthly">
-      <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNT SUMMARY</span><h2>{{ month_label }}</h2></div><span class="boa-period-tag">THIS MONTH</span></div>
-      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-in-dot"></i>Money received</span><strong>{{ month_summary.received_cents|money }}</strong></div>
-      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-out-dot"></i>Money sent</span><strong>{{ month_summary.sent_cents|money }}</strong></div>
-      <div class="boa-summary-line"><span><i class="boa-summary-dot boa-count-dot"></i>Transactions</span><strong>{{ month_summary.transaction_count }}</strong></div>
-      <a class="boa-text-link" href="{{ url_for('features') }}#insights">Explore money insights <span>›</span></a>
-    </article>
-    <article class="boa-section boa-profile-summary">
-      <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNT INFORMATION</span><h2>Account details</h2></div></div>
-      <div class="boa-detail-line"><span>Account holder</span><b>{{ g.user.full_name }}</b></div>
-      <div class="boa-detail-line"><span>Account type</span><b>Personal · USD</b></div>
-      <div class="boa-detail-line"><span>Account number</span><span class="nexora-detail-copy"><b>{{ g.user.account_number }}</b><button class="nexora-copy-account" type="button" data-copy-account="{{ g.user.account_number }}" aria-label="Copy account number"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button></span></div>
-      <div class="boa-detail-line"><span>Account status</span><b class="boa-status-active"><i></i> Active</b></div>
-      <a class="boa-text-link" href="{{ url_for('profile') }}">View profile <span>›</span></a>
-    </article>
-  </section>
-
   <section class="boa-section boa-activity-section">
-    <div class="boa-section-title"><div><span class="boa-eyebrow">YOUR LATEST ACTIVITY</span><h2>Recent transactions</h2></div><a href="{{ url_for('transactions') }}">View all <span>›</span></a></div>
+    <div class="boa-section-title"><div><span class="boa-eyebrow">ACCOUNT ACTIVITY</span><h2>Recent transactions</h2></div><a href="{{ url_for('transactions') }}">View all <span>›</span></a></div>
     {% if transactions %}
       <div class="boa-activity-table">
         <div class="boa-activity-head"><span>DESCRIPTION</span><span>DATE</span><span>AMOUNT</span></div>
