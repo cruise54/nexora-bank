@@ -851,7 +851,6 @@ def profile():
             flash("Your transaction PIN has been saved.", "success")
         return redirect(url_for("profile"))
     if request.method == "POST":
-        name = request.form.get("full_name", "").strip()
         phone_raw = request.form.get("phone_number", "").strip()
         phone = re.sub(r"[\s().-]", "", phone_raw)
         # Address details are hidden from customer profile editing; preserve stored values.
