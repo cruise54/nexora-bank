@@ -111,6 +111,8 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN phone_number TEXT")
         if "country" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN country TEXT")
+        if "transaction_pin_hash" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN transaction_pin_hash TEXT")
         for column in ("date_of_birth", "address_line", "city", "state_region", "postal_code",
                        "profile_image", "occupation", "company", "website", "bio"):
             if column not in user_columns:
@@ -823,6 +825,25 @@ def dashboard():
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    if request.method == "POST" and request.form.get("action") == "set_transaction_pin":
+        new_pin = request.form.get("new_pin", "").strip()
+        confirm_pin = request.form.get("confirm_pin", "").strip()
+        current_pin = request.form.get("current_pin", "").strip()
+        existing_hash = g.user["transaction_pin_hash"]
+        if not re.fullmatch(r"\d{4}", new_pin):
+            flash("Choose a 4-digit transaction PIN.", "error")
+        elif new_pin != confirm_pin:
+            flash("Your new PIN entries do not match.", "error")
+        elif existing_hash and not check_password_hash(existing_hash, current_pin):
+            flash("Your current transaction PIN is incorrect.", "error")
+        elif existing_hash and current_pin == new_pin:
+            flash("Choose a different transaction PIN.", "error")
+        else:
+            with db_session() as db:
+                db.execute("UPDATE users SET transaction_pin_hash=? WHERE id=?",
+                           (generate_password_hash(new_pin), g.user["id"]))
+            flash("Your transaction PIN has been saved.", "success")
+        return redirect(url_for("profile"))
     if request.method == "POST":
         name = request.form.get("full_name", "").strip()
         phone_raw = request.form.get("phone_number", "").strip()
@@ -919,47 +940,95 @@ def virtual_card():
 @login_required
 def transfer():
     if request.method == "POST":
-        recipient_account = request.form.get("account_number", "").strip()
-        amount_cents = parse_amount(request.form.get("amount", ""))
-        note = request.form.get("note", "").strip()[:100]
-        if not re.fullmatch(r"\d{10}", recipient_account):
-            flash("Enter a valid 10-digit NEXORA account number.", "error")
-        elif amount_cents is None:
-            flash("Enter an amount with up to two decimal places.", "error")
-        elif recipient_account == g.user["account_number"]:
-            flash("You cannot transfer to your own account.", "error")
-        else:
-            try:
+        stage = request.form.get("stage", "review")
+        if not g.user["transaction_pin_hash"]:
+            flash("Set up your 4-digit transaction PIN in Profile before making a transfer.", "error")
+            return redirect(url_for("profile"))
+        if stage == "review":
+            recipient_account = request.form.get("account_number", "").strip()
+            amount_cents = parse_amount(request.form.get("amount", ""))
+            note = request.form.get("note", "").strip()[:100]
+            if not re.fullmatch(r"\d{10}", recipient_account):
+                flash("Enter a valid 10-digit NEXORA account number.", "error")
+            elif amount_cents is None:
+                flash("Enter an amount with up to two decimal places.", "error")
+            elif recipient_account == g.user["account_number"]:
+                flash("You cannot transfer to your own account.", "error")
+            else:
                 with db_session() as db:
-                    db.execute("BEGIN IMMEDIATE")
-                    recipient = db.execute("SELECT * FROM users WHERE account_number = ?", (recipient_account,)).fetchone()
-                    sender = db.execute("SELECT * FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+                    recipient = db.execute("SELECT id, full_name, account_number FROM users WHERE account_number=?", (recipient_account,)).fetchone()
+                    sender = db.execute("SELECT balance_cents FROM users WHERE id=?", (g.user["id"],)).fetchone()
                     if recipient is None:
-                        db.rollback()
                         flash("That NEXORA account number was not found.", "error")
-                    elif not within_account_limits(db, sender["id"], amount_cents):
-                        db.rollback()
+                    elif not within_account_limits(db, g.user["id"], amount_cents):
                         flash("Your daily or monthly outgoing limit would be exceeded. No transfer was made.", "error")
                     elif sender["balance_cents"] < amount_cents:
-                        db.rollback()
                         flash("Insufficient available balance. No transfer was made.", "error")
                     else:
-                        db.execute("UPDATE users SET balance_cents = balance_cents - ? WHERE id = ?", (amount_cents, sender["id"]))
-                        db.execute("UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?", (amount_cents, recipient["id"]))
-                        reference = "NX" + secrets.token_hex(7).upper()
-                        description = note or "NEXORA internal transfer"
-                        db.execute(
-                            "INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,?,?,?,?,?)",
-                            (sender["id"], recipient["id"], amount_cents, reference, description, utc_now()),
-                        )
-                        add_notice(db, sender["id"], "Transfer sent", f"{money(amount_cents)} sent to {recipient['full_name']}.")
-                        add_notice(db, recipient["id"], "Money received", f"You received {money(amount_cents)} from {sender['full_name']}.")
-                        db.commit()
-                        flash(f"Transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
-                        return redirect(url_for("dashboard"))
-            except sqlite3.Error:
-                flash("The transfer could not be completed. Please try again.", "error")
-    return render_template("transfer.html")
+                        session["pending_transfer"] = {
+                            "account_number": recipient_account,
+                            "amount_cents": amount_cents,
+                            "note": note,
+                        }
+                        return render_template("transfer.html", review=recipient, review_amount=amount_cents,
+                                               review_note=note, pin_set=True)
+        elif stage == "confirm":
+            pending = session.get("pending_transfer")
+            pin = request.form.get("transaction_pin", "").strip()
+            if not pending:
+                flash("Your transfer review has expired. Please start again.", "error")
+            elif not re.fullmatch(r"\d{4}", pin) or not check_password_hash(g.user["transaction_pin_hash"], pin):
+                flash("The transaction PIN is incorrect. Please try again.", "error")
+                with db_session() as db:
+                    recipient = db.execute("SELECT id, full_name, account_number FROM users WHERE account_number=?",
+                                           (pending.get("account_number", ""),)).fetchone()
+                if recipient:
+                    return render_template("transfer.html", review=recipient,
+                                           review_amount=pending.get("amount_cents", 0),
+                                           review_note=pending.get("note", ""), pin_set=True)
+                session.pop("pending_transfer", None)
+            else:
+                try:
+                    with db_session() as db:
+                        db.execute("BEGIN IMMEDIATE")
+                        recipient = db.execute("SELECT * FROM users WHERE account_number=?",
+                                               (pending.get("account_number", ""),)).fetchone()
+                        sender = db.execute("SELECT * FROM users WHERE id=?", (g.user["id"],)).fetchone()
+                        amount_cents = pending.get("amount_cents", 0)
+                        if (recipient is None or recipient["id"] == sender["id"] or
+                                not isinstance(amount_cents, int) or amount_cents <= 0):
+                            db.rollback()
+                            session.pop("pending_transfer", None)
+                            flash("The transfer details are no longer valid. Please start again.", "error")
+                        elif not within_account_limits(db, sender["id"], amount_cents):
+                            db.rollback()
+                            flash("Your daily or monthly outgoing limit would be exceeded. No transfer was made.", "error")
+                        elif sender["balance_cents"] < amount_cents:
+                            db.rollback()
+                            flash("Insufficient available balance. No transfer was made.", "error")
+                        else:
+                            db.execute("UPDATE users SET balance_cents=balance_cents-? WHERE id=?",
+                                       (amount_cents, sender["id"]))
+                            db.execute("UPDATE users SET balance_cents=balance_cents+? WHERE id=?",
+                                       (amount_cents, recipient["id"]))
+                            reference = "NX" + secrets.token_hex(7).upper()
+                            description = pending.get("note") or "NEXORA internal transfer"
+                            db.execute("INSERT INTO transactions(sender_id,receiver_id,amount_cents,reference,description,created_at) VALUES(?,?,?,?,?,?)",
+                                       (sender["id"], recipient["id"], amount_cents, reference, description, utc_now()))
+                            add_notice(db, sender["id"], "Transfer sent",
+                                       f"{money(amount_cents)} sent to {recipient['full_name']}.")
+                            add_notice(db, recipient["id"], "Money received",
+                                       f"You received {money(amount_cents)} from {sender['full_name']}.")
+                            db.commit()
+                            session.pop("pending_transfer", None)
+                            flash(f"Transfer of {money(amount_cents)} sent to {recipient['full_name']}.", "success")
+                            return redirect(url_for("dashboard"))
+                except sqlite3.Error:
+                    flash("The transfer could not be completed. Please try again.", "error")
+        else:
+            flash("Please review the transfer details again.", "error")
+    session.pop("pending_transfer", None)
+    return render_template("transfer.html", pin_set=bool(g.user["transaction_pin_hash"]))
 
 
 @app.route("/transactions", methods=["GET", "POST"])
