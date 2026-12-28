@@ -17,6 +17,27 @@
       {% if kyc_verified %}<span class="kyc-verified-pill"><span>✓</span> Verified</span>{% endif %}
     </section>
     <div class="profile-divider"></div>
+    <section class="profile-tools-panel" aria-label="Account security and documents">
+      <div class="profile-tools-heading">
+        <div><div class="form-kicker">ACCOUNT SECURITY</div><h3>Security overview</h3></div>
+        <a href="{{ url_for('security') }}">Open security settings <span>›</span></a>
+      </div>
+      <div class="profile-tools-grid">
+        <div><span class="profile-tool-mark">✓</span><span><b>Password protection</b><small>Your account is password protected.</small></span></div>
+        <div><span class="profile-tool-mark {{ 'is-ready' if g.user.transaction_pin_hash else 'is-needed' }}">{{ '✓' if g.user.transaction_pin_hash else '!' }}</span><span><b>Transaction PIN</b><small>{{ 'PIN is active for transfer confirmation.' if g.user.transaction_pin_hash else 'Set a PIN to add transfer confirmation.' }}</small></span></div>
+        <div><span class="profile-tool-mark">↗</span><span><b>Recent sign-ins</b><small>Review your latest account access activity.</small></span></div>
+      </div>
+      <div class="profile-tools-links">
+        <a href="{{ url_for('security') }}">Sign-in history <span>›</span></a>
+        <a href="{{ url_for('notifications') }}">Notifications <span>›</span></a>
+      </div>
+    </section>
+    <div class="profile-divider"></div>
+    <section class="profile-documents-panel">
+      <div><div class="form-kicker">ACCOUNT RECORDS</div><h3>Statements &amp; account documents</h3><p>Access your account activity, monthly statements and transaction receipts.</p></div>
+      <div class="profile-document-links"><a href="{{ url_for('statements') }}">View statements <span>›</span></a><a href="{{ url_for('transactions') }}">Transaction history <span>›</span></a><a href="{{ url_for('features') }}#support">Contact support <span>›</span></a></div>
+    </section>
+    <div class="profile-divider"></div>
     <div class="profile-identity">
       {% if g.user.profile_image %}<img class="profile-avatar profile-avatar-photo" src="{{ g.user.profile_image }}" alt="Profile picture">
       {% else %}<div class="profile-avatar">{{ g.user.full_name[:1]|upper }}</div>{% endif %}
