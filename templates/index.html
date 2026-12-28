@@ -3,7 +3,8 @@
 {% block content %}
 <section class="mint-hero">
   <div class="mint-hero-copy">
-    <div class="eyebrow"><span class="live-dot"></span> A BETTER BANKING EXPERIENCE</div>
+    <div class="eyebrow"><span class="live-dot"></span> NEXORA DIGITAL BANKING SIMULATOR</div>
+    <div class="nx-hero-meta"><span class="nx-local-clock"><b>LOCAL TIME</b><time id="nx-home-clock">Loading…</time></span><span class="nx-currency-chip">USD <small>SIMULATED ACCOUNTS</small></span></div>
     <h1>A clearer way<br>to manage <em>your money.</em></h1>
     <p class="hero-lead">Meet NEXORA. A thoughtfully designed USD account experience that brings your balance, transfers, and account activity together in one place.</p>
     <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Open an account <span><svg class="nx-icon nx-icon-up" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div>
@@ -13,15 +14,17 @@
     <div class="mint-visual-backdrop"></div>
     <div class="mint-account-card">
       <div class="mint-card-top"><span class="mint-card-brand"><b>N</b> NEXORA</span><span class="mint-card-tag">ACCOUNT OVERVIEW</span></div>
-      <div class="mint-card-label">YOUR AVAILABLE BALANCE</div>
+      <div class="mint-card-label">ILLUSTRATIVE ACCOUNT BALANCE</div>
       <div class="mint-card-balance">$ 8,<span>450</span><small>.00</small></div>
       <div class="mint-card-bottom"><span>USD ACCOUNT</span><span>•••• 2048</span></div>
     </div>
-    <div class="mint-activity-float"><span class="mint-activity-icon"><svg class="nx-icon nx-icon-up" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span><b>Transfer complete</b><small>Internal account transfer</small></span><strong>+$250.00</strong></div>
+    <div class="mint-activity-float"><span class="mint-activity-icon"><svg class="nx-icon nx-icon-up" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span><b>Sample transfer</b><small>Illustrative account activity</small></span><strong>+$250.00</strong></div>
     <div class="mint-visual-security"><span><svg class="nx-icon nx-icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><b>Account access</b><small>Designed around clarity</small></div></div>
     <div class="mint-orb mint-orb-one"></div><div class="mint-orb mint-orb-two"></div>
   </div>
 </section>
+
+<div class="nx-simulator-note section-shell"><span class="nx-note-icon">i</span><p><b>About this experience</b> NEXORA is a digital banking simulator created for demonstration and learning. Account balances, cards and activity shown on this public homepage are illustrative and do not represent real deposits, financial services or a financial institution.</p></div>
 
 <section class="mint-intro section-shell" id="about">
   <div class="mint-section-kicker">WELCOME TO NEXORA</div>
@@ -39,15 +42,15 @@
           <div class="phone-status"><span>9:41</span><span>●●● ▰</span></div>
           <div class="phone-welcome">Good morning</div>
           <div class="phone-name">Your NEXORA account</div>
-          <div class="phone-balance-label">AVAILABLE BALANCE</div>
+          <div class="phone-balance-label">ILLUSTRATIVE BALANCE</div>
           <div class="phone-balance">$4,820<span>.00</span></div>
           <div class="phone-account">USD ACCOUNT&nbsp; · &nbsp;•••• 2048</div>
           <div class="phone-quick-actions"><span><svg class="nx-icon nx-icon-send" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="M9.7 13.3 21 3"/></svg><small>Send</small></span><span><svg class="nx-icon nx-icon-add" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><small>Add</small></span><span><svg class="nx-icon nx-icon-history" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><small>History</small></span></div>
-          <div class="phone-recent-title">Recent activity</div>
+          <div class="phone-recent-title">Sample recent activity</div>
           <div class="phone-transaction"><i><svg class="nx-icon nx-icon-down" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></i><span><b>Incoming transfer</b><small>Today · 10:24 AM</small></span><strong>+$250.00</strong></div>
         </div>
       </div>
-      <div class="phone-notification"><span>✓</span><div><b>Transfer complete</b><small>Your activity is up to date</small></div></div>
+      <div class="phone-notification"><span>✓</span><div><b>Sample transfer</b><small>Illustrative activity preview</small></div></div>
       <div class="service-art-pill">YOUR MONEY, IN VIEW</div>
     </div>
   </div>
@@ -78,7 +81,7 @@
   </div>
 </section>
 
-<section class="mint-security-band section-shell">
+<section class="mint-security-band section-shell" id="security">
   <div class="security-emblem"><span><svg class="nx-icon nx-icon-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><i></i></div>
   <div class="security-copy"><div class="mint-section-kicker">ACCOUNT SECURITY</div><h2>Your account deserves <em>careful protection.</em></h2><p>Thoughtful sign-in design and protected account access help keep your personal account experience organised.</p></div>
   <div class="security-points"><span> <b><svg class="nx-icon nx-icon-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></b> Password-protected access</span><span> <b><svg class="nx-icon nx-icon-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></b> Private account details</span></div>
@@ -140,6 +143,8 @@
     <div><b>03</b><span>Stay up to date</span><small>Follow transfers and account activity.</small></div>
   </div>
 </section>
+
+<div class="nx-final-disclaimer"><div class="section-shell"><b>Important information</b><span>NEXORA is a school-project banking simulator. It does not provide banking services, hold deposits, issue real cards or process real-world payments.</span></div></div>
 
 <section class="mint-cta">
   <div class="section-shell mint-cta-inner"><div><div class="mint-section-kicker">YOUR NEXT STEP</div><h2>Ready for a clearer<br><em>banking experience?</em></h2><p>Open your NEXORA account and get started.</p></div><a class="button primary" href="{{ url_for('register') }}">Open an account <span><svg class="nx-icon nx-icon-up" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></div>
