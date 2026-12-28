@@ -31,12 +31,12 @@
         <tbody>
         {% for customer in customers %}
           <tr>
-            <td><b>{{ customer.full_name }}</b><small>{{ customer.email }}</small></td>
-            <td class="admin-account-number">{{ customer.account_number }}</td>
-            <td class="admin-money">{{ customer.balance_cents|money }}</td>
-            <td class="admin-money">{{ customer.savings_cents|money }}</td>
-            <td>{% if customer.is_admin %}<span class="admin-role">Admin</span>{% else %}<span class="admin-customer-role">Customer</span>{% endif %}</td>
-            <td>
+            <td data-label="Customer"><b>{{ customer.full_name }}</b><small>{{ customer.email }}</small></td>
+            <td class="admin-account-number" data-label="Account number">{{ customer.account_number }}</td>
+            <td class="admin-money" data-label="Current balance">{{ customer.balance_cents|money }}</td>
+            <td class="admin-money" data-label="Savings balance">{{ customer.savings_cents|money }}</td>
+            <td data-label="Access">{% if customer.is_admin %}<span class="admin-role">Admin</span>{% else %}<span class="admin-customer-role">Customer</span>{% endif %}</td>
+            <td data-label="Top up account">
               <form class="admin-topup-form" method="post" action="{{ url_for('admin_dashboard') }}">
                 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <input type="hidden" name="user_id" value="{{ customer.id }}">
