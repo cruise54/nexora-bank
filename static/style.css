@@ -1910,3 +1910,23 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   .mint-hero-visual{background:radial-gradient(ellipse at center,#e4ecff 0,transparent 72%)}
   .mint-cta{background:linear-gradient(145deg,#0b1730,#1c469d)}
 }
+
+/* Transaction PIN and transfer review */
+.transfer-review-list{display:grid;gap:0;margin:22px 0;padding:5px 16px;border:1px solid #e4eaf3;border-radius:13px;background:#f8faff}
+.transfer-review-list>div{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:13px 0;border-bottom:1px solid #e8edf5}
+.transfer-review-list>div:last-child{border-bottom:0}
+.transfer-review-list span{color:#8792a5;font-size:10px}
+.transfer-review-list b{color:#263650;font-size:11px;text-align:right;overflow-wrap:anywhere}
+.transfer-review-list strong{color:#17366f;font:800 19px Manrope;font-variant-numeric:tabular-nums}
+.transfer-pin-form{margin-top:18px}
+.transfer-security-note{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:9px;background:#f0f5ff;color:#5d6d87;font-size:10px;line-height:1.5}
+.transfer-security-note span{color:#2457e8;font-size:9px}
+.transaction-pin-settings h3{margin:5px 0 6px;color:#172747;font:800 16px Manrope}
+.transaction-pin-settings>p{margin:0 0 16px}
+.transaction-pin-settings .form-stack{max-width:560px}
+@media(max-width:680px){
+ .transfer-review-list{padding:3px 12px}
+ .transfer-review-list>div{gap:10px;padding:12px 0}
+ .transfer-review-list strong{font-size:17px}
+ .transaction-pin-settings .form-grid{grid-template-columns:1fr}
+}
