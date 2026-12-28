@@ -42,7 +42,7 @@
     {% if messages %}<section class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</section>{% endif %}
   {% endwith %}
   <main>{% block content %}{% endblock %}</main>
-  <footer><span>© 2020 NEXORA BANK. All rights reserved. <small class="footer-simulator-label">Educational banking simulator</small></span>{% if request.endpoint == "index" %}<nav class="footer-public-links"><a href="{{ url_for('index') }}#about">About</a><a href="{{ url_for('index') }}#features">Features</a><a href="{{ url_for('index') }}#security">Security</a><a href="{{ url_for('login') }}">Sign in</a></nav>{% endif %}</footer>
+  <footer><span>© 2020 NEXORA BANK. All rights reserved.</span>{% if request.endpoint == "index" %}<nav class="footer-public-links"><a href="{{ url_for('index') }}#about">About</a><a href="{{ url_for('index') }}#features">Features</a><a href="{{ url_for('index') }}#security">Security</a><a href="{{ url_for('login') }}">Sign in</a></nav>{% endif %}</footer>
 
   <script>
     (function () {
