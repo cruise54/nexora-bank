@@ -1727,3 +1727,45 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
   .trust-row{gap:12px}
   .trust-row>span{font-size:10px}
 }
+
+
+/* NEXORA six-month cashflow chart */
+.nexora-chart{margin:20px 0 13px;padding:17px 15px 12px;border:1px solid #e9edf3;border-radius:11px;background:linear-gradient(180deg,#fbfcfe,#fff)}
+.nexora-chart-legend{display:flex;gap:17px;align-items:center;color:#77849a;font-size:10px;font-weight:700}
+.nexora-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.nexora-chart-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chart-in-dot{background:#26866a}.chart-out-dot{background:#b16c73}
+.nexora-chart-bars{height:132px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;margin-top:12px}
+.nexora-chart-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.nexora-chart-columns{height:108px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #e8edf3}
+.chart-bar{display:block;width:min(17px,36%);min-height:4px;border-radius:4px 4px 0 0;transition:height .35s ease}
+.chart-bar-in{background:linear-gradient(180deg,#56a98d,#287d65)}
+.chart-bar-out{background:linear-gradient(180deg,#d39a9d,#a95761)}
+.nexora-chart-month small{font-size:9px;color:#7c899b;font-weight:700}
+.nexora-chart-note{margin:10px 0 0;color:#9aa4b2;font-size:9px}
+.statement-actions{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:9px}
+.statement-month-form{display:flex;align-items:flex-end;flex-wrap:wrap;gap:7px}
+.statement-month-form label{width:100%;font-size:9px;color:#7c899b;font-weight:700}
+.statement-month-form input{min-height:39px;padding:8px 10px;border:1px solid #dfe5ed;border-radius:8px;background:#fff;color:#273955;font:600 11px "DM Sans",sans-serif}
+.statement-month-form button,.statement-actions>.button{min-height:39px;white-space:nowrap}
+.login-history-card{margin-top:18px}
+.login-history-list{display:grid;gap:0;margin:6px 0 15px}
+.login-history-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0f4;min-width:0}
+.login-history-row:last-child{border-bottom:0}
+.login-history-device{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:#edf2fa;color:#29466f}
+.login-history-device svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.login-history-copy{display:grid;gap:3px;min-width:0;flex:1}
+.login-history-copy b{font-size:11px;color:#263650}
+.login-history-copy small{font-size:9px;color:#8792a5}
+.login-history-copy .login-history-agent{overflow-wrap:anywhere;line-height:1.5}
+.login-history-current{padding:5px 8px;border-radius:20px;background:#eaf5ef;color:#267657;font-size:8px;font-weight:800}
+@media(max-width:680px){
+ .nexora-chart{padding:14px 10px 10px}
+ .nexora-chart-bars{gap:5px}
+ .chart-bar{width:34%}
+ .statement-actions{width:100%;justify-content:flex-start}
+ .statement-month-form{width:100%}
+ .statement-month-form input{flex:1;min-width:0}
+ .statement-month-form button{flex:0 0 auto}
+ .transaction-heading{align-items:flex-start}
+}
