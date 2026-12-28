@@ -1930,3 +1930,45 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  .transfer-review-list strong{font-size:17px}
  .transaction-pin-settings .form-grid{grid-template-columns:1fr}
 }
+
+
+/* Refined transaction PIN settings panel */
+.transaction-pin-settings{
+  margin-top:2px;
+  padding:22px;
+  border:1px solid #e4eaf3;
+  border-radius:13px;
+  background:linear-gradient(145deg,#fbfcff 0%,#f5f8ff 100%);
+}
+.transaction-pin-heading{display:flex;align-items:flex-start;gap:13px}
+.transaction-pin-symbol{
+  flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;
+  border-radius:11px;background:#e8efff;color:#2457e8;
+  font:700 24px Manrope;border:1px solid #dce6ff
+}
+.transaction-pin-title{flex:1;min-width:0}
+.transaction-pin-settings h3{margin:5px 0 5px;color:#142443;font:800 18px Manrope}
+.transaction-pin-settings .transaction-pin-title .field-help{margin:0;max-width:470px;font-size:11px;line-height:1.65}
+.transaction-pin-status{
+  flex:0 0 auto;margin-top:3px;padding:6px 8px;border-radius:5px;
+  font-size:8px;font-weight:800;letter-spacing:.7px
+}
+.transaction-pin-status.is-active{background:#e7f6ef;color:#187650}
+.transaction-pin-status.is-pending{background:#fff4df;color:#93651b}
+.transaction-pin-settings .transaction-pin-form{margin-top:22px;max-width:620px}
+.transaction-pin-settings .transaction-pin-form label{gap:7px}
+.transaction-pin-settings .transaction-pin-form .form-grid{gap:13px}
+.transaction-pin-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.transaction-pin-actions>span{font-size:10px;color:#8b96a8}
+.transaction-pin-settings .password-field{width:100%}
+.transaction-pin-settings .password-field input{padding-right:58px}
+.transaction-pin-settings .password-toggle{right:12px}
+@media(max-width:680px){
+  .transaction-pin-settings{padding:17px 14px}
+  .transaction-pin-heading{gap:10px;flex-wrap:wrap}
+  .transaction-pin-symbol{width:37px;height:37px;flex-basis:37px}
+  .transaction-pin-title{flex:1 1 calc(100% - 50px)}
+  .transaction-pin-status{margin-left:47px;margin-top:-2px}
+  .transaction-pin-settings .transaction-pin-form .form-grid{grid-template-columns:1fr}
+  .transaction-pin-actions{align-items:flex-start;flex-direction:column}
+}
