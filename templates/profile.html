@@ -34,6 +34,24 @@
       <button class="button primary" type="submit">Save profile changes</button>
     </form>
     <div class="profile-divider"></div>
+    <div class="profile-form-section transaction-pin-settings">
+      <div class="form-kicker">TRANSFER SECURITY</div>
+      <h3>Transaction PIN</h3>
+      <p class="field-help">Use a separate 4-digit PIN to confirm simulated account transfers.</p>
+      <form method="post" action="{{ url_for('profile') }}" class="form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="set_transaction_pin">
+        {% if g.user.transaction_pin_hash %}
+          <label>Current transaction PIN<input type="password" name="current_pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" required></label>
+        {% endif %}
+        <div class="form-grid">
+          <label>New 4-digit PIN<input type="password" name="new_pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="4 digits" required></label>
+          <label>Confirm new PIN<input type="password" name="confirm_pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="Re-enter PIN" required></label>
+        </div>
+        <button class="button primary" type="submit">{{ "Update transaction PIN" if g.user.transaction_pin_hash else "Create transaction PIN" }}</button>
+      </form>
+    </div>
+    <div class="profile-divider"></div>
     <div class="profile-details">
       <div><span>ACCOUNT NUMBER</span><strong>{{ g.user.account_number }}</strong></div>
       <div><span>ACCOUNT TYPE</span><strong>Personal · USD</strong></div>
