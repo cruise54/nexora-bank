@@ -1393,6 +1393,25 @@ def notifications():
         if not has_any_notice:
             db.execute("INSERT INTO notifications(user_id,title,body,created_at) VALUES(?,?,?,?)",
                        (g.user["id"], "Welcome to NEXORA", "Your NEXORA simulator account is ready. Explore your account overview, activity and account tools.", g.user["created_at"]))
+        # One-time simulator presentation seed: show a realistic mix of read and unread updates.
+        # The latest 32 notices are left unread; earlier notices remain read.
+        unread_seed_key = f"nexora-notifications-32-unread-user-{g.user['id']}-v1"
+        unread_seeded = db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key=?", (unread_seed_key,)
+        ).fetchone()
+        if not unread_seeded:
+            db.execute("UPDATE notifications SET is_read=1 WHERE user_id=?", (g.user["id"],))
+            db.execute("""
+                UPDATE notifications SET is_read=0
+                WHERE id IN (
+                    SELECT id FROM notifications
+                    WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 32
+                )
+            """, (g.user["id"],))
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
+                (unread_seed_key, g.user["id"], utc_now()),
+            )
         rows = db.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 150", (g.user["id"],)).fetchall()
         unread_count = db.execute("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0", (g.user["id"],)).fetchone()[0]
     return render_template("notifications.html", notifications=rows, unread_count=unread_count)
