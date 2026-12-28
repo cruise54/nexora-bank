@@ -37,6 +37,8 @@
             <a class="notice-view-link" href="{{ url_for('transaction_receipt', transaction_id=item.transaction_id) }}">View transaction details →</a>
           {% elif 'security' in item.title|lower or 'sign-in' in item.title|lower or 'password' in item.title|lower %}
             <a class="notice-view-link" href="{{ url_for('security') }}">View security activity →</a>
+          {% elif 'scheduled transfer' in item.title|lower %}
+            <a class="notice-view-link" href="{{ url_for('features') }}">View scheduled transfers →</a>
           {% elif 'statement' in item.title|lower %}
             <a class="notice-view-link" href="{{ url_for('statements') }}">View statements →</a>
           {% elif 'profile' in item.title|lower %}
