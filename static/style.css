@@ -2118,3 +2118,29 @@ body:not(.boa-body) .mint-cta-inner{padding-top:62px;padding-bottom:62px}
  .profile-document-links{justify-content:flex-start}
  .nx-support-section{align-items:flex-start;flex-direction:column;padding:22px 19px}
 }
+
+
+/* Refined account dashboard hierarchy */
+.nexora-dashboard .boa-accounts{margin-bottom:16px}
+.nexora-dashboard .boa-overview-grid{margin:0 0 16px}
+.nexora-dashboard .boa-monthly,.nexora-dashboard .boa-profile-summary{min-height:100%;border-radius:14px}
+.nexora-dashboard .boa-monthly .boa-section-title,
+.nexora-dashboard .boa-profile-summary .boa-section-title{padding:17px 18px 13px;border-bottom:1px solid #edf0f5}
+.nexora-dashboard .boa-monthly .boa-summary-line,
+.nexora-dashboard .boa-profile-summary .boa-detail-line{padding:12px 18px}
+.nexora-dashboard .boa-quick-section{margin:0 0 16px;border-radius:14px}
+.nexora-dashboard .boa-quick-section>.boa-section-title{padding:16px 18px 12px;border-bottom:1px solid #edf0f5}
+.nexora-dashboard .boa-quick-section .boa-quick-grid{padding:13px 14px 15px;gap:9px}
+.nexora-dashboard .boa-quick-section .boa-quick-grid>a{min-height:82px;padding:11px 12px}
+.nexora-dashboard .boa-activity-section{border-radius:14px}
+.nexora-dashboard .boa-activity-section>.boa-section-title{padding:17px 18px 13px;border-bottom:1px solid #edf0f5}
+.nexora-dashboard .boa-activity-row{padding-left:18px;padding-right:18px}
+.nexora-dashboard .boa-text-link{display:inline-flex;margin:12px 18px 15px}
+@media(max-width:640px){
+ .nexora-dashboard .boa-monthly .boa-section-title,
+ .nexora-dashboard .boa-profile-summary .boa-section-title,
+ .nexora-dashboard .boa-quick-section>.boa-section-title,
+ .nexora-dashboard .boa-activity-section>.boa-section-title{padding-left:13px;padding-right:13px}
+ .nexora-dashboard .boa-quick-section .boa-quick-grid{padding:10px}
+ .nexora-dashboard .boa-activity-row{padding-left:12px;padding-right:12px}
+}
