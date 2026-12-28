@@ -20,7 +20,7 @@
         <label>4-digit transaction PIN
           <input name="transaction_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" placeholder="Enter your PIN" required>
         </label>
-        <div class="transfer-security-note"><span>●</span> Your PIN is checked before the simulated transfer is posted.</div>
+        <div class="transfer-security-note"><span>●</span> Enter your transaction PIN to authorize this transfer.</div>
         <button class="button primary full" type="submit">Confirm transfer <span>↗</span></button>
         <a class="button secondary full" href="{{ url_for('transfer') }}">Cancel transfer</a>
       </form>
