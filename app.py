@@ -400,18 +400,18 @@ def init_db():
             ]
             # Additional paired savings activity keeps the savings ledger net unchanged.
             savings_pairs = [
-                ("2026-07-02T09:10:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from Weyerhaeuser proceeds", 2500000),
-                ("2026-07-06T10:20:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from West Fraser proceeds", 3250000),
-                ("2026-07-10T11:30:00+00:00", "Savings reserve credit - NEXORA simulator", "Reserve allocation from Boise Cascade proceeds", 4000000),
-                ("2026-07-14T09:45:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation for Caterpillar machinery", 2750000),
-                ("2026-07-18T13:05:00+00:00", "Savings reserve credit - NEXORA simulator", "Reserve allocation from Georgia-Pacific contract", 3500000),
-                ("2026-07-22T10:15:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from Canfor timber sales", 4250000),
-                ("2026-07-26T09:35:00+00:00", "Savings reserve credit - NEXORA simulator", "Reserve allocation from 84 Lumber sales", 3000000),
-                ("2026-07-30T14:10:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from Builders FirstSource contract", 3750000),
-                ("2026-08-03T09:25:00+00:00", "Savings reserve credit - NEXORA simulator", "Reserve allocation for United Rentals equipment", 4500000),
-                ("2026-08-06T15:00:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from Fastenal settlement", 3250000),
-                ("2026-08-09T10:40:00+00:00", "Savings reserve credit - NEXORA simulator", "Reserve allocation from West Fraser proceeds", 4000000),
-                ("2026-08-12T12:20:00+00:00", "Savings reserve interest - NEXORA simulator", "Reserve allocation from Boise Cascade contract", 4750000),
+                ("2026-07-02T09:10:00+00:00", "Savings reserve interest", "Reserve allocation from Weyerhaeuser proceeds", 2500000),
+                ("2026-07-06T10:20:00+00:00", "Savings reserve interest", "Reserve allocation from West Fraser proceeds", 3250000),
+                ("2026-07-10T11:30:00+00:00", "Savings reserve credit", "Reserve allocation from Boise Cascade proceeds", 4000000),
+                ("2026-07-14T09:45:00+00:00", "Savings reserve interest", "Reserve allocation for Caterpillar machinery", 2750000),
+                ("2026-07-18T13:05:00+00:00", "Savings reserve credit", "Reserve allocation from Georgia-Pacific contract", 3500000),
+                ("2026-07-22T10:15:00+00:00", "Savings reserve interest", "Reserve allocation from Canfor timber sales", 4250000),
+                ("2026-07-26T09:35:00+00:00", "Savings reserve credit", "Reserve allocation from 84 Lumber sales", 3000000),
+                ("2026-07-30T14:10:00+00:00", "Savings reserve interest", "Reserve allocation from Builders FirstSource contract", 3750000),
+                ("2026-08-03T09:25:00+00:00", "Savings reserve credit", "Reserve allocation for United Rentals equipment", 4500000),
+                ("2026-08-06T15:00:00+00:00", "Savings reserve interest", "Reserve allocation from Fastenal settlement", 3250000),
+                ("2026-08-09T10:40:00+00:00", "Savings reserve credit", "Reserve allocation from West Fraser proceeds", 4000000),
+                ("2026-08-12T12:20:00+00:00", "Savings reserve interest", "Reserve allocation from Boise Cascade contract", 4750000),
             ]
             for created_at, description, account_type, direction, amount_cents in richard_history:
                 sender_id = richard["id"] if direction == "out" else None
@@ -528,8 +528,8 @@ def init_db():
                 "August lumber contract settlement": "August lumber contract - Boise Cascade",
                 "August transport and staff expenses": "Transport and payroll services - XPO",
                 "Staff and other expenses": "Staff payroll - ADP",
-                "Savings interest credit": "Savings reserve interest - NEXORA simulator",
-                "Savings reserve credit": "Savings reserve credit - NEXORA simulator",
+                "Savings interest credit": "Savings reserve interest",
+                "Savings reserve credit": "Savings reserve credit",
             }
             for old_label, new_label in company_labels.items():
                 db.execute(
@@ -539,6 +539,26 @@ def init_db():
             db.execute(
                 "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
                 (richard_names_key, richard["id"], utc_now()),
+            )
+
+        # One-time cleanup of the savings activity labels for the existing Richard account.
+        richard_savings_labels_key = "nexora-richardbr109-savings-labels-2026-12-v1"
+        if richard and not db.execute(
+            "SELECT 1 FROM system_balance_seeds WHERE seed_key = ?", (richard_savings_labels_key,)
+        ).fetchone():
+            db.execute(
+                "UPDATE transactions SET description='Savings reserve interest' "
+                "WHERE (sender_id=? OR receiver_id=?) AND description='Savings reserve interest - NEXORA simulator'",
+                (richard["id"], richard["id"]),
+            )
+            db.execute(
+                "UPDATE transactions SET description='Savings reserve credit' "
+                "WHERE (sender_id=? OR receiver_id=?) AND description='Savings reserve credit - NEXORA simulator'",
+                (richard["id"], richard["id"]),
+            )
+            db.execute(
+                "INSERT INTO system_balance_seeds(seed_key,user_id,balance_cents,applied_at) VALUES(?,?,0,?)",
+                (richard_savings_labels_key, richard["id"], utc_now()),
             )
 
         db.executescript("""
