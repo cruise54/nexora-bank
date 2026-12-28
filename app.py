@@ -17,6 +17,13 @@ from reportlab.pdfgen import canvas
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATABASE = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "nexora.sqlite3"))
 
+# These three named simulator profiles display an illustrative KYC-style status.
+SIMULATOR_VERIFIED_EMAILS = frozenset({
+    "oyinlolaayomide234@gmail.com",
+    "ranbrown429@hotmail.com",
+    "richardbr109@outlook.com",
+})
+
 app = Flask(__name__)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-this-secret"),
@@ -681,7 +688,6 @@ def register():
     if g.user:
         return redirect(url_for("dashboard"))
     if request.method == "POST":
-        name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
         phone_raw = request.form.get("phone_number", "").strip()
         phone = re.sub(r"[\s().-]", "", phone_raw)
@@ -861,9 +867,7 @@ def profile():
         image_data = g.user["profile_image"]
         upload = request.files.get("profile_picture")
         error = None
-        if len(name) < 2 or len(name) > 80:
-            error = "Enter your full name (2–80 characters)."
-        elif phone and not re.fullmatch(r"\+?[0-9]{7,15}", phone):
+        if phone and not re.fullmatch(r"\+?[0-9]{7,15}", phone):
             error = "Enter a valid mobile number with country code."
         elif len(country) > 80 or len(address) > 150 or len(city) > 80 or len(region) > 80 or len(postal) > 20:
             error = "One or more profile fields are too long."
@@ -891,14 +895,14 @@ def profile():
         else:
             with db_session() as db:
                 db.execute("""
-                    UPDATE users SET full_name=?, phone_number=?, country=?, address_line=?,
+                    UPDATE users SET phone_number=?, country=?, address_line=?,
                     city=?, state_region=?, postal_code=?, profile_image=?, occupation=?,
                     company=?, website=?, bio=? WHERE id=?
-                """, (name, phone, country, address, city, region, postal, image_data,
+                """, (phone, country, address, city, region, postal, image_data,
                       occupation, company, website, bio, g.user["id"]))
             flash("Your profile has been updated.", "success")
             return redirect(url_for("profile"))
-    return render_template("profile.html")
+    return render_template("profile.html", kyc_verified=g.user["email"].strip().lower() in SIMULATOR_VERIFIED_EMAILS)
 
 
 @app.route("/virtual-card", methods=["GET", "POST"])
